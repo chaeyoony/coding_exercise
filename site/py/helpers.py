@@ -111,10 +111,14 @@ def run_table(code, csvs_json):
 
 def run_tests(code, calls_json, csvs_json, setup=""):
     _reset(json.loads(csvs_json))
+    # 보조코드가 "# before-user" 로 시작하면 학생 코드보다 먼저 실행한다 (미리 만들어 둔 모듈 import 용)
+    before = setup.startswith("# before-user")
+    if before:
+        exec(compile(setup, "<보조코드>", "exec"), _ns)
     stdout, err = _exec_user(code)
     if err:
         return json.dumps({"ok": False, "error": err, "stdout": stdout})
-    if setup:
+    if setup and not before:
         exec(compile(setup, "<보조코드>", "exec"), _ns)   # 채점용 숨은 보조 함수(클래스 문제 등)
     results = []
     for call in json.loads(calls_json):

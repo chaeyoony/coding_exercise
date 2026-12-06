@@ -600,6 +600,104 @@ square = partial(lambda b, e: b ** e, e=2); square(5)   # 25  (인수 하나를 
 # wraps: 데코레이터가 원래 함수의 이름·설명을 잃지 않게 해 줌 → @wraps(func) 를 wrapper 위에</pre>
 `),
 
+  n('py-module-numpy', 'python', '모듈과 NumPy (14강)', `
+<h3>모듈과 import</h3>
+<pre class="out"># my_math.py  (함수·변수를 모아 둔 파일 = 모듈)
+pi_val = 3.14
+def sqrt(a): return a ** 0.5
+def circle_area(r): return pi_val * r ** 2
+
+import my_math                 # my_math.sqrt(10)  — 모듈 이름을 붙여서 사용
+import my_math as mm           # mm.sqrt(10)       — 이름을 줄여서 (원래 이름 my_math 는 안 만들어져요)
+from my_math import sqrt       # sqrt(10)          — 필요한 것만, 모듈 이름 없이
+from my_math import *          # sqrt(10), pi_val  — 전부 (이름이 겹칠 수 있어 비추천)</pre>
+<p class="muted">모듈 파일은 "모듈이름.py"이고, 불러오는 파일과 <b>같은 폴더</b>에 있어야 해요. <code>from math import sqrt</code> 뒤에는 <code>math.sqrt</code>가 아니라 <code>sqrt</code>만 이름이 생겨요.</p>
+
+<h3>표준 모듈 (math·random·calendar)</h3>
+<pre class="out">import math, random, calendar
+math.sqrt(16)                 # 4.0   (항상 실수)
+math.floor(3.7); math.ceil(3.2)   # 3  4
+random.randint(1, 6)          # 1~6 정수 (양 끝 포함!)
+random.choice(["red", "green", "blue"])   # 리스트에서 하나
+calendar.isleap(2024)         # True
+calendar.monthrange(2023, 2)  # (그 달 1일의 요일, 날짜 수) → [1] 이 28
+calendar.weekday(2024, 1, 1)  # 0 (월요일=0)
+print(calendar.month(2020, 11))   # 달력 모양 문자열</pre>
+<p class="muted">표준 모듈은 파이썬을 설치하면 함께 와서 <code>import</code>만 하면 돼요. 그 밖에 <code>time</code>, <code>turtle</code> 등이 있어요.</p>
+
+<h3>외부 모듈 설치 (pip)</h3>
+<pre class="out">pip install numpy          # 터미널에서 설치 (아나콘다는 conda install numpy)
+import numpy as np         # 설치한 뒤 코드에서 불러오기 (관례적으로 np)</pre>
+<p class="muted">외부 모듈은 전 세계 개발자가 만들어 공유한 것(github, pypi.org)이고, 설치되면 파이썬 폴더의 <code>site-packages</code> 아래에 저장돼요. 이 사이트에서는 numpy 등이 이미 준비되어 있어요.</p>
+
+<h3>NumPy 배열 만들기·속성 (14강)</h3>
+<pre class="out">import numpy as np
+np.array([1, 2, 3, 4, 5])                    # 리스트 → 배열
+np.array([1, 2, 3, 4], dtype="float32")      # 자료형을 직접 정하기
+np.array([1, 2.0, 3])                        # 섞이면 알아서: [1. 2. 3.] float64
+np.array([[1, 2, 3], [4, 5, 6]])             # 중첩 리스트 → 2차원
+
+np.zeros((2, 3)); np.ones(4); np.full((2, 2), 7)   # 0 / 1 / 특정 값으로 채우기
+np.arange(0, 20, 2)           # 0 2 4 ... 18   (끝값 제외, 간격 기준)
+np.linspace(0, 1, 5)          # 0 .25 .5 .75 1 (끝값 포함, 개수 기준)
+np.eye(3)                     # 3×3 단위행렬
+np.random.random((3, 3))      # 0~1 난수 / np.random.randint(0, 10, (2, 2)) 정수 난수
+
+a = np.array([[1, 2, 3], [4, 5, 6]])
+a.ndim, a.shape, a.size, a.dtype    # 2  (2, 3)  6  자료형</pre>
+<p class="muted">NumPy 배열은 <b>같은 자료형만</b> 담아요(동질성) → 메모리 절약, 연산 속도 향상. 자료형 서열: bool &lt; int &lt; float &lt; complex.</p>
+
+<h3>NumPy 인덱싱·슬라이싱·합치기 (14강)</h3>
+<pre class="out">x = np.arange(10)
+x[2], x[-2]                   # 2  8        (음수는 뒤에서부터)
+x[:5], x[5:], x[::2]          # 앞 5개 / 5번부터 / 2칸씩
+x[[3, 7, 2]]                  # Fancy indexing: 여러 위치를 한 번에 → [3 7 2]
+
+X = np.arange(12).reshape(3, 4)
+X[0, 1]                       # 0행 1열 (콤마로 구분)
+X[:2, :3]                     # 2행 3열 잘라내기
+X[:, 1]                       # 1열 전체
+X[[0, 2], [1, 3]]             # (0,1), (2,3) 짝 → [ 1 11]
+rows = np.array([0, 2]); cols = np.array([1, 3])
+X[rows[:, np.newaxis], cols]  # 모든 행×열 조합 → [[1 3] [9 11]]
+
+y = x[1:4]; y[0] = 99         # 슬라이스는 뷰(view): x 도 바뀌어요!
+y = x[1:4].copy()             # 원본을 지키려면 복사
+
+np.arange(1, 10).reshape(3, 3)       # 1차원 → 3×3 (값은 그대로, 모양만)
+np.array([1, 2, 3])[:, np.newaxis]   # 열 벡터 (3, 1)
+np.concatenate([a, b]); np.vstack([a, b]); np.hstack([a, b])   # 합치기</pre>
+<p class="muted">리스트 슬라이스는 복사본인데 <b>NumPy 슬라이스는 원본을 보는 뷰</b>예요. 바꾸면 원본도 바뀌니 조심하세요.</p>
+
+<h3>NumPy 연산·집계·브로드캐스팅 (14강)</h3>
+<pre class="out">x = np.array([1, 2, 3, 4])
+x + 10, x * 2, x ** 2, x % 3, x / 2      # 모두 원소별 (배열↔숫자, 배열↔배열)
+# 연산자 ↔ 함수: + add, - subtract, * multiply, / divide, // floor_divide, ** power, % mod
+
+m = np.array([[1, 2], [3, 4]])
+np.sum(m), np.sum(m, axis=0)    # 전체 합 / 열별 합 (axis=0), 행별은 axis=1
+m.min(axis=0)                   # 열별 최솟값
+# 집계: sum prod mean std var min max argmin argmax median percentile any all
+# 결측값(NaN)이 있으면: np.nansum, np.nanmean, np.nanmax ... (nan- 버전)
+
+a = np.array([0, 1, 2]); M = np.ones((3, 3))
+a + M                           # a 가 3행으로 늘어나 더해짐 (broadcasting)
+np.ones((3, 1)) + np.arange(3)  # 3×3 : 세로 × 가로가 만나면 표가 됨
+np.arange(1, 4)[:, np.newaxis] * np.arange(1, 4)   # 곱셈표</pre>
+<p class="muted"><b>Broadcasting 규칙</b>: ① 차원 수가 다르면 작은 쪽 앞에 크기 1 차원을 붙인다 ② 크기가 1인 차원은 상대에 맞게 복사해 늘린다 ③ 오른쪽 끝부터 비교해 같지도 1도 아닌 차원이 있으면 <code>ValueError</code>.</p>
+
+<h3>NumPy 불리언 배열 (14강)</h3>
+<pre class="out">x = np.array([1, 2, 3, 4, 5])
+x &lt; 3                          # [ True  True False False False]  (불리언 배열)
+x[x &lt; 3]                       # [1 2]   마스크로 값 꺼내기
+(x &lt; 3).sum(), (x &lt; 3).mean()  # 2  0.4   True 의 개수 / 비율
+x[(x &gt; 1) &amp; (x &lt; 5)]          # [2 3 4]  and/or 대신 &amp; | ~  (각 조건은 괄호로!)
+x[x &lt; 3] = 0                   # 마스크로 값 바꾸기
+np.where(x &gt; 3, 3, x)          # 조건이 참이면 3, 아니면 원래 값 (상한 씌우기)
+np.any(x &gt; 4), np.all(x &gt; 0)   # 하나라도 / 모두</pre>
+<p class="muted">비교: <code>==</code> equal, <code>!=</code> not_equal, <code>&lt;</code> less, <code>&lt;=</code> less_equal, <code>&gt;</code> greater, <code>&gt;=</code> greater_equal / 논리: <code>&amp;</code> and, <code>|</code> or, <code>^</code> xor, <code>~</code> not</p>
+`),
+
   // ================= 데이터사이언스 =================
   n('ds-numpy', 'ds', 'NumPy 기초', `
 <h3>기본 형태</h3><pre class="out">import numpy as np
@@ -1311,6 +1409,12 @@ export const CATEGORY_NOTES = {
   "데코레이터·클로저": ["py-iter-deco","py-lambda"],
   "예외 처리 심화": ["py-err-lib"],
   "예외 처리 출력 예측 퀴즈": ["py-err-lib"],
+  "14강 모듈과 import": ["py-module-numpy"],
+  "14강 NumPy ① 배열 만들기·속성": ["py-module-numpy"],
+  "14강 NumPy ② 인덱싱·슬라이싱·모양 바꾸기": ["py-module-numpy","py-containers"],
+  "14강 NumPy ③ 연산·집계·브로드캐스팅": ["py-module-numpy"],
+  "14강 NumPy ④ 불리언 배열·종합": ["py-module-numpy","py-containers"],
+  "14강 개념 퀴즈": ["py-module-numpy"],
   "모듈·표준 라이브러리": ["py-err-lib"],
   "파일 입출력": ["py-err-lib"],
   "dataclass·타입 힌트": ["py-err-lib","py-class"],
