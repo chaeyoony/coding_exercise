@@ -1179,6 +1179,87 @@ setClass("P", representation(name = "character"))      # S4 클래스 정의
 setMethod("show", "P", function(object) cat(object@name, "\\n"))   # S4 메서드
 Recall(n - 1)                  # 함수가 자기 자신을 부를 때 (재귀)</pre>
 `),
+  n('r-pkg-matrix-io', 'r', 'R 패키지·행렬·파일 입출력', `
+<h3>패키지와 library</h3>
+<pre class="out">install.packages("stringr")     # 한 번만 설치 (파이썬의 pip install)
+library(stringr)                # 이 R 세션에서 불러오기 (이름만으로 함수 사용)
+stringr::str_to_upper("abc")    # 패키지::함수 — 불러오지 않고 바로 사용
+requireNamespace("dplyr", quietly = TRUE)   # 설치 여부 (TRUE/FALSE)
+require("zzz", character.only = TRUE)       # 실패하면 오류 대신 FALSE</pre>
+<h3>행렬 만들기·속성</h3>
+<pre class="out">m &lt;- matrix(1:6, nrow = 2)                 # 열 방향으로 채움: [1 3 5; 2 4 6]
+matrix(1:6, nrow = 2, byrow = TRUE)        # 행 방향으로 채움
+dim(m); nrow(m); ncol(m); length(m)        # 모양·크기 (NumPy의 shape·size)
+diag(3)                                    # 3×3 단위행렬
+seq(0, 20, by = 5); seq(0, 1, length.out = 5); rep(c(1, 2), times = 2, each = 2)
+dimnames(m) &lt;- list(c("a", "b"), c("x", "y", "z"))   # 행·열 이름
+array(1:24, dim = c(2, 3, 4))              # 3차원 배열</pre>
+<h3>행렬 인덱싱·합치기</h3>
+<pre class="out">m[1, 2]; m[1, ]; m[, 2]            # 한 칸 / 1행 전체 / 2열 전체
+m[1:2, 1:2, drop = FALSE]          # 부분 행렬 (행렬 모양 유지)
+m[-1, -2]                          # 1행과 2열을 뺀 나머지
+m[cbind(c(1, 2), c(3, 1))]         # (행, 열) 짝으로 여러 칸 한 번에
+rbind(a, b); cbind(a, b)           # 행으로 쌓기 / 열로 붙이기
+v[length(v) - 1]                   # 뒤에서 두 번째 (음수 인덱스는 "빼기"예요)</pre>
+<h3>행렬 연산·집계</h3>
+<pre class="out">v + 10; v * 2; v ^ 2; v %% 3      # 원소별 계산
+colSums(m); rowMeans(m)           # 열별 합 / 행별 평균
+apply(m, 1, max); apply(m, 2, sd) # 1=행마다, 2=열마다 함수 적용
+sweep(m, 2, v, "+")               # 열마다 다른 값 더하기
+outer(1:3, 1:3)                   # 모든 짝의 곱 (곱셈표)
+mean(v, na.rm = TRUE); sd(v); var(v)   # 표본 표준편차·분산은 n-1로 나눠요
+which.min(v); which.max(v)        # 위치는 1부터</pre>
+<h3>행렬 조건·논리 인덱스</h3>
+<pre class="out">v[v &gt; 3]                          # 조건에 맞는 것만
+v[v &lt; 0] &lt;- 0                      # 조건에 맞는 자리에 값 넣기
+v[v &gt;= 3 &amp; v &lt;= 8]                # 벡터의 '그리고'는 &amp; (&amp;&amp;는 값 하나용)
+ifelse(v &gt; 8, 8, v)               # 원소마다 조건 따져 고르기 (np.where)
+sum(v &gt; 3); mean(v &gt; 3); any(v &gt; 3); all(v &gt; 3)
+which(rowMeans(m) &gt; mean(m))      # 조건에 맞는 번호</pre>
+<h3>파일 입출력</h3>
+<pre class="out">writeLines(c("a", "b"), "f.txt"); readLines("f.txt")   # 줄 단위
+file.exists("f.txt")                                    # 없는 파일 확인
+write.csv(df, "f.csv", row.names = FALSE); read.csv("f.csv")
+read.csv(text = "name,score\na,80")                     # 글자를 CSV처럼 읽기
+suppressWarnings(as.numeric("x"))                       # 숫자 변환 실패는 NA</pre>
+`),
+  n('r-clean-project', 'r', 'R 데이터 정제와 프로젝트 흐름', `
+<h3>문자열 정리</h3>
+<pre class="out">trimws(x); gsub("\\s+", "", x)      # 앞뒤 공백 / 모든 공백 지우기
+as.numeric(gsub(",", "", "1,234"))  # 천 단위 쉼표 제거 후 숫자로
+as.integer(sub("^X", "", "X2015"))  # read.csv가 붙인 X 떼기 → 2015
+formatC(7, width = 3, flag = "0", format = "d")   # "007"
+grepl("강남", x, fixed = TRUE); sapply(strsplit(x, " "), function(p) p[2])</pre>
+<h3>결측·중복·이상치</h3>
+<pre class="out">sum(is.na(v)); colSums(is.na(df))     # 결측 개수
+v[is.na(v)] &lt;- 0                        # 결측 채우기 (의미를 따져서!)
+df[complete.cases(df), ]               # 결측 있는 행 지우기
+df[!duplicated(df), ]                  # 중복 행 지우기
+q &lt;- quantile(v, c(0.25, 0.75)); q[1] - 1.5 * (q[2] - q[1])   # IQR 울타리</pre>
+<h3>날짜 다루기</h3>
+<pre class="out">d &lt;- as.Date(trimws("2015-03-25"))       # 문자 → 날짜
+format(d, "%Y"); format(d, "%m")        # 연도, 월 (글자로 나옴)
+as.numeric(as.Date(b) - as.Date(a))     # 일수 차이
+# 12월 31일 현재 영업 중: 인허가일 &lt;= 기준일 &amp; (폐업일이 NA | 폐업일 &gt; 기준일)</pre>
+<h3>긴 표와 넓은 표</h3>
+<pre class="out">tidyr::pivot_longer(df, cols = -gu, names_to = "year", values_to = "value")
+tidyr::pivot_wider(df, names_from = year, values_from = value)
+rowSums(df[, -1])                       # 넓은 표에서 행 합계
+# 분석·합치기는 '한 행 = 한 관측(구×연도)'인 긴 표가 편해요</pre>
+<h3>합치기·집계</h3>
+<pre class="out">merge(a, b, by = "code")                 # SQL JOIN
+merge(a, b, by = c("gu", "year"))        # 두 열이 모두 같은 행끼리
+tapply(df$x, df$year, sum)               # 그룹별 합
+head(d$gu[order(-d$x)], 3)               # 큰 순서 상위 3개
+cor(x, y); cor.test(x, y)$p.value        # 상관계수·p-value
+lm(y ~ x); coef(fit)[2]                  # 회귀 기울기</pre>
+<h3>프로젝트 흐름 (과제2 따라 하기)</h3>
+<pre class="out"># 1) 질문: 회사가 많은 곳일수록 업소도 많을까?
+# 2) 자료 정제: 공백·결측·날짜 → 구·연도별 개수 표 (정제 ①~⑤)
+# 3) 표 합치기: 구×연도 긴 표로 worker, bar, massage, crime 합침
+# 4) 분석: 상관계수 → 검정(p-value) → 회귀 기울기
+# 5) 해석: 상관은 인과가 아니에요. 규모(종사자 수)를 비율로 바꿔 다시 확인</pre>
+`),
   n('r-stats', 'r', 'R 통계 분석 정리', `
 <h3>데이터 준비</h3>
 <pre class="out">colnames(df) &lt;- new_names
@@ -1478,6 +1559,18 @@ export const CATEGORY_NOTES = {
   "R 프로젝트 ① 데이터 처리": ["r-vector","r-df","r-dplyr"],
   "R 프로젝트 ② 게임·시뮬레이션": ["r-basics","r-vector"],
   "R 프로젝트 ③ 시스템 만들기": ["r-oop-err"],
+  "R 패키지와 library": ["r-pkg-matrix-io"],
+  "R 행렬·배열 ① 만들기·속성": ["r-pkg-matrix-io","r-vector"],
+  "R 행렬·배열 ② 인덱싱·합치기": ["r-pkg-matrix-io"],
+  "R 행렬·배열 ③ 연산·집계": ["r-pkg-matrix-io"],
+  "R 행렬·배열 ④ 조건·종합": ["r-pkg-matrix-io"],
+  "R 파일 입출력": ["r-pkg-matrix-io"],
+  "R 데이터 정제 ① 문자열 정리": ["r-clean-project","r-dplyr"],
+  "R 데이터 정제 ② 결측·중복·이상치": ["r-clean-project","r-df"],
+  "R 데이터 정제 ③ 날짜 다루기": ["r-clean-project"],
+  "R 데이터 정제 ④ 긴 표와 넓은 표": ["r-clean-project","r-dplyr"],
+  "R 데이터 정제 ⑤ 합치기·집계": ["r-clean-project","r-dplyr"],
+  "R 프로젝트 ④ 업소 분석 (과제2 따라 하기)": ["r-clean-project","r-stats"],
   "R 통계 ① 데이터 준비": ["r-df","r-stats"],
   "R 통계 ② 기술통계·신뢰구간": ["r-stats"],
   "R 통계 ③ 두 집단 비교 (t-검정)": ["r-stats"],
