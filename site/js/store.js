@@ -1,7 +1,7 @@
 // 진행 상황 저장: 이 브라우저의 localStorage + (선택) 본인 GitHub 비공개 Gist 동기화(sync.js).
 // 기기가 여러 개여도 합쳐질 수 있게 풀이/코드/마지막 문제에 시간 기록을 남기고, 합칠 때는 더 최근 것을 쓴다.
 const KEY = 'practice-platform:v1';
-let mem = { solved: {}, code: {}, last: {}, codeAt: {}, lastAt: {}, prefs: {}, prefsAt: {} };
+let mem = { solved: {}, wrong: {}, code: {}, last: {}, codeAt: {}, lastAt: {}, prefs: {}, prefsAt: {} };
 const listeners = [];
 
 function load() {
@@ -17,6 +17,13 @@ function merge(d) {
   for (const [id, ts] of Object.entries(d.solved || {})) {
     if (!mem.solved[id]) { mem.solved[id] = ts; changed = true; }
     else if (ts < mem.solved[id]) { mem.solved[id] = ts; changed = true; }
+  }
+  for (const [id, w] of Object.entries(d.wrong || {})) {
+    const m = mem.wrong[id];
+    if (!m) { mem.wrong[id] = w; changed = true; continue; }
+    const nw = { ...(w.at > m.at ? w : m), n: Math.max(m.n || 0, w.n || 0), okAt: Math.max(m.okAt || 0, w.okAt || 0) };
+    if ((m.removed || 0) > (nw.at || 0)) nw.removed = m.removed;
+    if (JSON.stringify(nw) !== JSON.stringify(m)) { mem.wrong[id] = nw; changed = true; }
   }
   for (const [id, code] of Object.entries(d.code || {})) {
     const rAt = d.codeAt?.[id] || 0;
@@ -45,6 +52,7 @@ function merge(d) {
 // 내 기록 중 d(원격)에 없는 최신 내용이 있는가
 function hasNews(d) {
   for (const id of Object.keys(mem.solved)) if (!d.solved?.[id]) return true;
+  for (const [id, w] of Object.entries(mem.wrong || {})) if (JSON.stringify(w) !== JSON.stringify(d.wrong?.[id])) return true;
   for (const id of Object.keys(mem.code)) if (!(id in (d.code || {})) || (mem.codeAt[id] || 0) > (d.codeAt?.[id] || 0)) return true;
   for (const t of Object.keys(mem.last)) if (!(t in (d.last || {})) || (mem.lastAt[t] || 0) > (d.lastAt?.[t] || 0)) return true;
   for (const k of Object.keys(mem.prefs)) if (!(k in (d.prefs || {})) || (mem.prefsAt[k] || 0) > (d.prefsAt?.[k] || 0)) return true;
@@ -55,6 +63,11 @@ export const store = {
   isSolved: id => !!mem.solved[id],
   solvedAt: id => mem.solved[id] || 0,
   markSolved(id) { if (mem.solved[id]) return; mem.solved[id] = Date.now(); save(); },
+  // 오답노트: 퀴즈를 틀릴 때마다 기록. okAt = 이후 다시 맞힌 시각, removed = 사용자가 노트에서 뺀 시각
+  recordWrong(id, pick) { const w = mem.wrong[id] || { n: 0 }; mem.wrong[id] = { n: (w.n || 0) + 1, at: Date.now(), pick, okAt: w.okAt || 0 }; save(); },
+  markWrongFixed(id) { const w = mem.wrong[id]; if (!w || w.removed || (w.okAt || 0) >= w.at) return; w.okAt = Date.now(); save(); },
+  removeWrong(id) { const w = mem.wrong[id]; if (!w) return; w.removed = Date.now(); w.at = Math.max(w.at, w.removed); save(); },
+  wrongEntries: () => Object.entries(mem.wrong || {}).filter(([, w]) => !w.removed || w.at > w.removed).map(([id, w]) => ({ id, ...w })),
   getLast: track => mem.last[track],
   setLast(track, id) { if (mem.last[track] === id) return; mem.last[track] = id; mem.lastAt[track] = Date.now(); save(); },
   getPref: (k, dflt) => (k in mem.prefs ? mem.prefs[k] : dflt),

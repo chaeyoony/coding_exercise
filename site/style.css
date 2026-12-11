@@ -151,3 +151,20 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 .35em;font-size:.85
 .note .when { margin: .4rem 0 1rem; padding: .6rem .9rem; border-left: 4px solid #f0b429; background: rgba(240, 180, 41, .10); border-radius: 0 8px 8px 0; font-size: .93em; }
 .note .when ul { margin: .35rem 0 0; padding-left: 1.2rem; }
 .note .when li { margin: .2rem 0; }
+
+/* 오답노트 */
+.wrongpage .wsum{margin:.6rem 0}
+.wrongpage .wcat{margin:1.4rem 0 .4rem;padding-bottom:.2rem;border-bottom:2px solid var(--line)}
+.witem{border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:.7rem 0;background:var(--card);break-inside:avoid}
+.witem .whead{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.4rem}
+.wch{list-style:none;padding:0;margin:.5rem 0}
+.wch li{padding:.35rem .6rem;border:1px solid var(--line);border-radius:8px;margin:.25rem 0;white-space:pre-wrap}
+.wch li.wok,pre.wok{background:rgba(46,160,67,.13);border-color:#2ea043}
+.wch li.wpick,pre.wpick{background:rgba(220,53,69,.12);border-color:#dc3545}
+a.btn{display:inline-block;padding:.45rem .9rem;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+@media print{
+  header.top,.noprint,.actions,.pn{display:none!important}
+  body{background:#fff;color:#000}
+  .witem{border:1px solid #999;background:#fff;page-break-inside:avoid}
+  .wch li.wok{background:#dff3e3!important}.wch li.wpick{background:#fbe0e3!important}
+}

@@ -25,9 +25,10 @@ const problemCache = {};
 const loadProblem = async id => (problemCache[id] ??= await (await fetch(`problems/${id}.json`)).json());
 
 let INDEX = [];
+const wrongCount = () => store.wrongEntries().length;
 
 function renderNav(active) {
-  $nav.innerHTML = TRACKS.map(t => `<a href="#/t/${t.id}" class="${t.id === active ? 'on' : ''}">${t.icon} ${esc(t.name)}</a>`).join('') + `<a href="#/n" class="${active === 'notes' ? 'on' : ''}">📒 기초 노트</a>`;
+  $nav.innerHTML = TRACKS.map(t => `<a href="#/t/${t.id}" class="${t.id === active ? 'on' : ''}">${t.icon} ${esc(t.name)}</a>`).join('') + `<a href="#/n" class="${active === 'notes' ? 'on' : ''}">📒 기초 노트</a>` + `<a href="#/w" class="${active === 'wrong' ? 'on' : ''}">📕 오답노트${wrongCount() ? ` (${wrongCount()})` : ''}</a>`;
 }
 
 function tableHtml(t, max = 100, nullLabel = 'NULL') {
@@ -551,11 +552,12 @@ async function renderQuiz(p) {
     if (!sel) { $res.innerHTML = '<div class="status info">보기를 먼저 골라 주세요.</div>'; return; }
     const ok = Number(sel.value) === p.quiz.answer;
     if (ok) {
-      store.markSolved(id);
+      store.markSolved(id); store.markWrongFixed(id);
       $res.innerHTML = `<div class="status ok">🎉 정답이에요!</div>${explainHtml}`;
       offerNext(next, $res);
       const pg = document.getElementById('pprog'); if (pg) pg.innerHTML = progHtml(p);
     } else {
+      store.recordWrong(id, Number(sel.value));
       $res.innerHTML = '<div class="status bad">아쉬워요, 오답이에요. 다시 골라 보세요. (막히면 힌트를 열어 보거나 아래 "직접 실행해 보기"를 써 보세요)</div>';
     }
   };
@@ -598,7 +600,7 @@ async function judge(p, eng, code, submit, $res, setStatus) {
       return;
     }
     const ok = normOut(code) === normOut(p.expected);
-    if (ok) store.markSolved(p.id);
+    if (ok) { store.markSolved(p.id); store.markWrongFixed(p.id); } else store.recordWrong(p.id, String(code).slice(0, 400));
     $res.innerHTML = ok
       ? `<div class="status ok">🎉 맞았어요! 예측이 정확해요.</div>`
       : `<div class="status bad">아직 달라요. 줄 수, 띄어쓰기, 따옴표·괄호까지 실제 출력과 똑같이 적어야 해요.\n코드를 한 줄씩 다시 따라가 보세요. 막히면 "힌트 보기"나 "코드 실행해서 확인"을 써 보세요.</div>`;
@@ -685,6 +687,83 @@ async function judge(p, eng, code, submit, $res, setStatus) {
     <h2>내 결과</h2>${tableHtml(res.table)}${out}`;
 }
 
+// ---------- 오답노트: 틀린 퀴즈를 모아 해설과 함께 보는 문서 (시험 직전 복습·인쇄용) ----------
+async function renderWrong(arg) {
+  renderNav('wrong');
+  const tid = TRACKS.some(t => t.id === arg) ? arg : '';
+  const showFixed = store.getPref('wrong:fixed', true);
+  const meta = new Map(INDEX.map(p => [p.id, p]));
+  const catOrder = t => TRACKS.find(x => x.id === t)?.categories || [];
+  let rows = store.wrongEntries().filter(w => meta.has(w.id) && (!tid || meta.get(w.id).track === tid));
+  const total = rows.length;
+  const isFixed = w => (w.okAt || 0) >= w.at;
+  if (!showFixed) rows = rows.filter(w => !isFixed(w));
+  rows.sort((a, b) => {
+    const A = meta.get(a.id), B = meta.get(b.id);
+    if (A.track !== B.track) return TRACKS.findIndex(t => t.id === A.track) - TRACKS.findIndex(t => t.id === B.track);
+    const ia = catOrder(A.track).indexOf(A.category), ib = catOrder(B.track).indexOf(B.category);
+    return (ia - ib) || a.id.localeCompare(b.id);
+  });
+  const tabs = [['', '전체'], ...TRACKS.map(t => [t.id, `${t.icon} ${t.name}`])].map(([k, l]) => `<a class="kindtab ${k === tid ? 'on' : ''}" href="#/w${k ? '/' + k : ''}">${l}</a>`).join('');
+  $app.innerHTML = `<div class="wrongpage">
+    <h1>📕 오답노트</h1>
+    <p class="muted noprint">퀴즈를 <b>틀릴 때마다 자동으로</b> 이 노트에 쌓여요. 이 기능을 켠 뒤부터의 기록이고, 이전에 틀린 문제는 다시 풀면 쌓여요. 이 브라우저에 저장되고, 동기화를 켜 두면 다른 기기에도 이어져요.</p>
+    <div class="kindtabs noprint">${tabs}</div>
+    <div class="actions noprint">
+      <button id="wprint" class="primary" ${rows.length ? '' : 'disabled'}>🖨️ 인쇄 / PDF로 저장</button>
+      <button id="wmd" ${rows.length ? '' : 'disabled'}>⬇️ 텍스트(.md)로 저장</button>
+      <label class="muted"><input type="checkbox" id="wfixed" ${showFixed ? 'checked' : ''}> 다시 맞힌 것도 보기</label>
+    </div>
+    <p class="wsum">${rows.length ? `틀린 퀴즈 <b>${rows.length}</b>문제${total !== rows.length ? ` (숨긴 ${total - rows.length}문제)` : ''} · 틀린 횟수 합계 ${rows.reduce((a, w) => a + (w.n || 0), 0)}회` : '아직 오답이 없어요. 퀴즈를 풀다 틀리면 여기에 모여요.'}</p>
+    <div id="wlist"><div class="status info">불러오는 중…</div></div></div>`;
+  document.getElementById('wfixed').onchange = e => { store.setPref('wrong:fixed', e.target.checked); renderWrong(arg); };
+  const probs = await Promise.all(rows.map(w => loadProblem(w.id).catch(() => null)));
+  let lastCat = '';
+  const items = rows.map((w, i) => {
+    const p = probs[i], m = meta.get(w.id);
+    if (!p) return '';
+    const head = m.category !== lastCat ? `<h2 class="wcat">${esc(TRACKS.find(t => t.id === m.track)?.name || '')} › ${esc(m.category)}</h2>` : '';
+    lastCat = m.category;
+    let body;
+    if (p.quiz) {
+      const ox = p.quiz.choices.length === 2 && p.quiz.choices[0] === '참';
+      const lab = i2 => (ox ? '' : `${i2 + 1}. `) + esc(p.quiz.choices[i2]);
+      const chs = p.quiz.choices.map((c, k) => `<li class="${k === p.quiz.answer ? 'wok' : ''} ${k === w.pick ? 'wpick' : ''}">${lab(k)}${k === p.quiz.answer ? ' <b>← 정답</b>' : ''}${k === w.pick && k !== p.quiz.answer ? ' <b>← 내가 고른 오답</b>' : ''}</li>`).join('');
+      body = `${p.desc}<ul class="wch">${chs}</ul><div class="desc"><b>해설</b><br>${p.explain}</div>`;
+    } else {
+      body = `${p.desc}<pre class="out">${esc(p.code)}</pre>
+        <div class="muted">정답 출력</div><pre class="out wok">${esc(p.expected)}</pre>
+        ${w.pick ? `<div class="muted">내가 쓴 답</div><pre class="out wpick">${esc(w.pick)}</pre>` : ''}
+        <div class="desc"><b>해설</b><br>${p.solution || ''}</div>`;
+    }
+    return `${head}<article class="witem" data-id="${esc(w.id)}">
+      <div class="whead"><span class="badge">틀린 횟수 ${w.n || 1}회</span>${isFixed(w) ? '<span class="badge" style="background:var(--ok-soft);color:var(--ok)">다시 풀어서 맞힘 ✓</span>' : '<span class="badge" style="background:#fdecea;color:#c0392b">아직 못 맞힘</span>'}<b class="wtitle">${esc(p.title)}</b></div>
+      ${body}
+      <div class="actions noprint"><a class="btn" href="#/p/${esc(w.id)}">다시 풀기 →</a><button class="wdel ghost" data-id="${esc(w.id)}">이제 알아요 (노트에서 빼기)</button></div>
+    </article>`;
+  }).join('');
+  const $l = document.getElementById('wlist');
+  $l.innerHTML = items || '';
+  $l.querySelectorAll('.wdel').forEach(b => b.onclick = () => { store.removeWrong(b.dataset.id); renderWrong(arg); });
+  const pb = document.getElementById('wprint'); if (pb) pb.onclick = () => window.print();
+  const mb = document.getElementById('wmd');
+  if (mb) mb.onclick = () => {
+    const strip = h => String(h || '').replace(/<pre[^>]*>([\s\S]*?)<\/pre>/g, (_, c) => '\n```\n' + c.replace(/<[^>]+>/g, '') + '\n```\n').replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|li|div|h\d)>/g, '\n').replace(/<li>/g, '- ').replace(/<code>([^<]*)<\/code>/g, '`$1`').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
+    let md = `# 오답노트 (${new Date().toLocaleDateString('ko-KR')})\n\n`; let c2 = '';
+    rows.forEach((w, i) => {
+      const p = probs[i], m = meta.get(w.id); if (!p) return;
+      if (m.category !== c2) { md += `\n## ${m.category}\n`; c2 = m.category; }
+      md += `\n### ${p.title} (틀린 ${w.n || 1}회)\n\n${strip(p.desc)}\n\n`;
+      if (p.quiz) {
+        md += p.quiz.choices.map((ch, k) => `${k + 1}. ${ch}${k === p.quiz.answer ? '  ← 정답' : ''}${k === w.pick && k !== p.quiz.answer ? '  ← 내가 고른 오답' : ''}`).join('\n') + `\n\n**해설**: ${strip(p.explain)}\n`;
+      } else md += '```\n' + p.code + '```\n\n정답 출력:\n```\n' + p.expected + '\n```\n' + (w.pick ? `\n내가 쓴 답:\n\`\`\`\n${w.pick}\n\`\`\`\n` : '') + `\n**해설**: ${strip(p.solution)}\n`;
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+    a.download = '오답노트.md'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+}
+
 // ---------- 기초 노트 ----------
 function renderNotes(id) {
   renderNav('notes');
@@ -718,6 +797,7 @@ function route() {
   if (kind === 't') renderTrack(arg);
   else if (kind === 'p') renderProblem(arg);
   else if (kind === 'n') renderNotes(arg);
+  else if (kind === 'w') renderWrong(arg);
   else renderHome();
 }
 
@@ -743,5 +823,5 @@ function route() {
   if (badge) badge.onclick = () => { location.hash = '#/'; };
   route();
   // 다른 기기에서 바뀐 기록이 들어오면 목록 화면만 새로 그린다 (문제 풀이 중인 코드는 건드리지 않는다)
-  startSync(() => { const k = location.hash.replace(/^#\/?/, '').split('/')[0]; if (k !== 'p' && k !== 'n') route(); });
+  startSync(() => { const k = location.hash.replace(/^#\/?/, '').split('/')[0]; if (k !== 'p' && k !== 'n' && k !== 'w') route(); });
 })();
