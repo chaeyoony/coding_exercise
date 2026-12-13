@@ -28,7 +28,7 @@ let INDEX = [];
 const wrongCount = () => store.wrongEntries().length;
 
 function renderNav(active) {
-  $nav.innerHTML = TRACKS.map(t => `<a href="#/t/${t.id}" class="${t.id === active ? 'on' : ''}">${t.icon} ${esc(t.name)}</a>`).join('') + `<a href="#/n" class="${active === 'notes' ? 'on' : ''}">📒 기초 노트</a>` + `<a href="#/w" class="${active === 'wrong' ? 'on' : ''}">📕 오답노트${wrongCount() ? ` (${wrongCount()})` : ''}</a>`;
+  $nav.innerHTML = TRACKS.map(t => `<a href="#/t/${t.id}" class="${t.id === active ? 'on' : ''}">${t.icon} ${esc(t.name)}</a>`).join('') + `<a href="#/n" class="${active === 'notes' ? 'on' : ''}">📒 기초 노트</a>` + (INDEX.some(p => p.kind === 'quiz') ? `<a href="#/w" class="${active === 'wrong' ? 'on' : ''}">📕 오답노트${wrongCount() ? ` (${wrongCount()})` : ''}</a>` : '');
 }
 
 function tableHtml(t, max = 100, nullLabel = 'NULL') {

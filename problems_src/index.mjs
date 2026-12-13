@@ -43,10 +43,12 @@ import rproj4 from './rproj4.mjs';
 // 확장 문제는 id 가 없는 원본이라 여기서 순서대로 번호를 붙인다. (순서를 바꾸면 번호가 달라지니 새 문제는 맨 뒤에 추가)
 const numbered = (list, prefix, start) => list.map((x, i) => ({ ...x, id: `${prefix}-${String(start + i).padStart(3, '0')}` }));
 
+// 종강: 파이썬 퀴즈(OX·객관식·출력 예측)는 목록에서 뺀다. 번호는 위에서 이미 붙였으니 다른 문제의 id 는 그대로다.
+// (원본 파일은 남겨 두었으니 다시 쓰려면 아래 filter 만 지우면 된다)
 export default [
   ...sql, ...sql2, ...sql3,
   ...python, ...python2, ...numbered([...python3, ...python4], 'py', 24),
   ...numbered([...pycourse1, ...pycourse2, ...pycourse3, ...pybasic, ...pyfunc, ...pyfunc2, ...pyclass, ...pylater, ...pyproject, ...pyclass11, ...pyclass11b, ...pylambda, ...pyquiz, ...pyquiz2, ...pywb, ...pywbquiz, ...pyerr, ...pynumpy, ...pyprac], 'py', 128),
   ...ds, ...ds2, ...numbered(ds3, 'ds', 401), ...numbered(dsml, 'ds', 501), ...numbered(dsdl, 'ds', 601),
   ...r, ...r2, ...numbered([...r3, ...r4], 'r', 301), ...numbered(rmore, 'r', 501), ...numbered(rstats, 'r', 601), ...numbered(rerr, 'r', 701), ...numbered([...rmatrix, ...rclean, ...rproj4], 'r', 801),
-];
+].filter(p => !(p.track === 'python' && (p.quiz || p.predict)));

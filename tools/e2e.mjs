@@ -44,9 +44,7 @@ check('다음 문제 버튼이 항상 보임', (await page.locator('#nextbtn').c
 // 홈: 이어하기 버튼, 카드 글자 넘침 없음
 await page.goto(base);
 await page.waitForSelector('.card .play');
-check('홈 카드마다 이어하기 버튼이 있음', (await page.locator('.card .play').count()) === 5);
-check('파이썬 카드는 코딩/퀴즈 진행률이 따로 보임', /코딩 문제 \d+ \/ \d+/.test(await page.locator('.card').nth(1).innerText()) && /퀴즈 \d+ \/ \d+/.test(await page.locator('.card').nth(1).innerText()));
-check('파이썬 카드에 코딩·퀴즈 이어하기 버튼이 따로 있음', (await page.locator('.card').nth(1).locator('.play').count()) === 2);
+check('홈 카드마다 이어하기 버튼이 있음', (await page.locator('.card .play').count()) === 4);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2);
 check('홈 화면이 가로로 넘치지 않음', !overflow);
 await page.locator('.card .play').nth(1).click();
@@ -63,15 +61,6 @@ await page.goto(base.replace('#/', '#/t/python'));
 await page.waitForSelector('[data-mode="level"]');
 await page.click('[data-mode="level"]');
 check('난이도순 보기가 열림', (await page.locator('details.cat summary').first().innerText()).includes('난이도'));
-// 출력 예측 문제가 열리고 정답을 적으면 통과함
-await page.goto(base + 'p/py-810');
-await page.waitForSelector('#code');
-check('출력 예측 문제 화면이 열림', (await page.innerText('#app')).includes('코드'));
-await page.fill('#code', '시작\nA\nC\n끝');
-await page.click('#submit');
-await page.waitForTimeout(800);
-check('출력 예측 정답 제출 시 맞았다고 나옴', (await page.innerText('#result')).includes('맞았어요'));
-
 // 기초 노트
 await page.goto(base + 'n/py-lambda');
 await page.waitForSelector('.note');
@@ -136,10 +125,7 @@ check('Command+Shift+Enter 로 제출됨', true);
 // 문제 화면의 진행률 표시
 await page.goto(base + 'p/py-011');
 await page.waitForSelector('#pprog');
-check('문제 화면에 코딩 문제 진행률(%)이 보임', /코딩 문제 진행률 \d+%/.test(await page.innerText('#pprog')));
-await page.goto(base + 'p/py-581');
-await page.waitForSelector('#pprog');
-check('퀴즈 화면에는 퀴즈 진행률(%)이 보임', /퀴즈 진행률 \d+%/.test(await page.innerText('#pprog')));
+check('문제 화면에 코딩 문제 진행률(%)이 보임', /(코딩 문제|전체) 진행률 \d+%/.test(await page.innerText('#pprog')));
 page.once('dialog', d => d.accept('10'));
 await page.click('#pprog [data-goal]');
 await page.waitForTimeout(300);
@@ -152,38 +138,6 @@ await page.evaluate(() => { const k = 'practice-platform:v1'; const m = JSON.par
 await page.reload(); await page.waitForSelector('#pprog');
 const stale = await page.innerText('#pprog');
 check('어제 이전에 정한 목표는 만료되어 "아직 안 정했어요"로 보임', /아직 안 정했어요/.test(stale) && !/목표까지|목표 달성/.test(stale), stale);
-// OX·객관식 퀴즈: 오답 → 정답, 직접 실행해 보기, 힌트
-{
-  const qz = JSON.parse(fs.readFileSync('site/problems/py-581.json', 'utf8'));
-  await page.goto(base + 'p/py-581');
-  await page.waitForSelector('#qsubmit');
-  const wrong = (qz.quiz.answer + 1) % qz.quiz.choices.length;
-  await page.check(`input[name="qc"][value="${wrong}"]`);
-  await page.click('#qsubmit');
-  check('퀴즈: 오답이면 안내', (await page.innerText('#result')).includes('오답'));
-  await page.check(`input[name="qc"][value="${qz.quiz.answer}"]`);
-  await page.click('#qsubmit');
-  check('퀴즈: 정답이면 통과와 해설', (await page.innerText('#result')).includes('정답이에요') && (await page.innerText('#result')).includes('해설'));
-  await page.click('#run');
-  await page.waitForFunction(() => /출력/.test(document.getElementById('runres').innerText), null, { timeout: 120000 });
-  check('퀴즈: 직접 실행해 보기', (await page.innerText('#runres')).includes('5 14'));
-  await page.goto(base + 'p/py-581');
-  await page.waitForSelector('#hintbtn');
-  page.once('dialog', d => d.accept());
-  await page.click('#hintbtn'); await page.click('#hintbtn'); await page.click('#hintbtn');
-  check('퀴즈: 힌트 3단계', (await page.locator('#hintlist details.hint').count()) === 3);
-}
-// 파이썬: 코딩 문제 / 퀴즈 하위 섹션이 따로 있다
-await page.goto(base.replace('#/', '#/t/python'));
-await page.waitForSelector('.kindtab');
-await page.click('[data-mode="cat"]');
-await page.click('[data-kind="code"]');
-let heads = await page.locator('details.cat summary b').allInnerTexts();
-check('코딩 섹션: 코딩 단원만 (퀴즈 단원 없음)', heads.some(h => h.includes('워크북 1장 Python 소개')) && !heads.some(h => h.includes('개념 퀴즈') || h.includes('중간고사')), heads.slice(0, 5).join(','));
-await page.click('[data-kind="quiz"]');
-heads = await page.locator('details.cat summary b').allInnerTexts();
-check('퀴즈 섹션: 퀴즈 단원만 (코딩 단원 없음)', heads.some(h => h.includes('워크북 1장 개념 퀴즈')) && heads.some(h => h.includes('중간고사')) && !heads.some(h => h.includes('Python 소개와 첫 프로그램')), heads.slice(0, 5).join(','));
-await page.click('[data-kind="code"]');
 // 힌트 3단계: 버튼을 누를 때마다 힌트가 하나씩 열리고, 3번째는 확인창 뒤에 나온다
 page.on('dialog', d => d.accept());
 await page.goto(base + 'p/py-011');
