@@ -324,6 +324,12 @@ function testsHtml(p) {
   return `<h2>예제</h2><ul class="tests">${vis.map(t => `<li><code>${esc(t.call)}</code> → <code>${esc(JSON.stringify(t.expected))}</code></li>`).join('')}</ul>`;
 }
 
+// 다음 문제: 지금 보는 순서(단원별/난이도순)에서 아직 안 푼 다음 문제. 뒤에 없으면 앞쪽의 안 푼 문제, 다 풀었으면 null
+function nextUnsolved(list, pos) {
+  const ok = p => p && !store.isSolved(p.id);
+  return list.slice(pos + 1).find(ok) || list.slice(0, Math.max(0, pos)).find(ok) || null;
+}
+
 let nextTimer = null;
 function clearNext() { if (nextTimer) { clearInterval(nextTimer); nextTimer = null; } }
 
@@ -332,7 +338,7 @@ function offerNext(next, $res) {
   clearNext();
   const bar = document.createElement('div');
   bar.className = 'nextbar';
-  if (!next) { bar.innerHTML = '<span>이 트랙의 마지막 문제까지 풀었어요! 🎉</span>'; $res.appendChild(bar); return; }
+  if (!next) { bar.innerHTML = '<span>이 목록의 문제를 모두 풀었어요! 🎉</span>'; $res.appendChild(bar); return; }
   let left = 5;
   bar.innerHTML = `<span id="nextmsg"></span> <button id="gonow" type="button" class="primary">지금 이동</button> <button id="stopauto" type="button">이동 취소</button>`;
   $res.appendChild(bar);
@@ -358,7 +364,7 @@ async function renderProblem(id) {
   const track = TRACKS.find(t => t.id === p.track);
   const list = orderedList(p.track, kindOf(p));
   const pos = list.findIndex(x => x.id === id);
-  const prev = list[pos - 1], next = list[pos + 1];
+  const prev = list[pos - 1], nextU = nextUnsolved(list, pos), next = nextU || list[pos + 1];
   store.setLast(lastKey(p), id);
   const initial = store.getCode(id) ?? p.starter;
   const dsHtml = await datasetPanel(p);
@@ -433,7 +439,7 @@ async function renderProblem(id) {
       const eng = await getEngine(p.track);
       await eng.ensure(setStatus);
       await judge(p, eng, $code.value, submit, $res, setStatus);
-      if (submit && $res.querySelector('.status.ok')) { offerNext(next, $res); const pg = document.getElementById('pprog'); if (pg) pg.innerHTML = progHtml(p); }
+      if (submit && $res.querySelector('.status.ok')) { offerNext(nextU, $res); const pg = document.getElementById('pprog'); if (pg) pg.innerHTML = progHtml(p); }
     } catch (e) {
       $res.innerHTML = `<div class="status bad">엔진을 불러오지 못했어요: ${esc(e.message || e)}</div>`;
     }
@@ -516,7 +522,7 @@ async function renderQuiz(p) {
   const track = TRACKS.find(t => t.id === p.track);
   const list = orderedList(p.track, kindOf(p));
   const pos = list.findIndex(x => x.id === id);
-  const prev = list[pos - 1], next = list[pos + 1];
+  const prev = list[pos - 1], nextU = nextUnsolved(list, pos), next = nextU || list[pos + 1];
   store.setLast(lastKey(p), id);
   const ox = p.quiz.choices.length === 2 && p.quiz.choices[0] === '참';
   const choices = p.quiz.choices.map((c, i) => `<label class="qchoice"><input type="radio" name="qc" value="${i}"><span>${ox ? '' : `${i + 1}. `}${esc(c)}</span></label>`).join('');
@@ -553,7 +559,7 @@ async function renderQuiz(p) {
     if (ok) {
       store.markSolved(id);
       $res.innerHTML = `<div class="status ok">🎉 정답이에요!</div>${explainHtml}`;
-      offerNext(next, $res);
+      offerNext(nextU, $res);
       const pg = document.getElementById('pprog'); if (pg) pg.innerHTML = progHtml(p);
     } else {
       $res.innerHTML = '<div class="status bad">아쉬워요, 오답이에요. 다시 골라 보세요. (막히면 힌트를 열어 보거나 아래 "직접 실행해 보기"를 써 보세요)</div>';
