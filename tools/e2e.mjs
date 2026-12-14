@@ -74,6 +74,17 @@ await page.goto(base + 'p/sql-007');
 await page.waitForSelector('#code');
 check('SQL 에는 도식 보기 버튼이 없음', (await page.locator('#flowbtn').count()) === 0);
 
+// 한 줄씩 따라가기: 실제로 실행하며 변수·프레임 변화를 보여 줌
+await page.goto(base + 'p/py-011');
+await page.waitForSelector('#code');
+await page.fill('#code', 'def mk():\n    c = 0\n    def f():\n        nonlocal c\n        c += 1\n        return c\n    return f\ng = mk()\nprint(g())\n');
+await page.click('#tracebtn');
+await page.fill('#trcall', '');
+await page.click('#trgo');
+await page.waitForSelector('.tr-ctrl', { timeout: 120000 });
+check('따라가기: 단계가 기록됨', /\d+ \/ \d+ 단계/.test(await page.locator('.tr-pos').innerText()));
+for (let k = 0; k < 12; k++) await page.click('[data-a=next]');
+check('따라가기: 함수 프레임과 기억하는 값(🔗)이 보임', (await page.locator('.tr-fr').innerText()).includes('🔗'));
 // 기초 노트
 await page.goto(base + 'n/py-lambda');
 await page.waitForSelector('.note');

@@ -177,3 +177,29 @@ svg.flow .fl-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 svg.flow .fl-edge.dashed { stroke-dasharray: 5 4; }
 svg.flow .fl-head { fill: var(--muted); }
 svg.flow .fl-lab { font-size: 11px; fill: var(--muted); font-family: inherit; }
+
+/* 🔬 한 줄씩 따라가기 */
+.tracewrap .tr-row { display: flex; flex-direction: column; gap: 4px; margin: .6rem 0; font-size: .9rem; }
+.tracewrap .tr-in { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92rem; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); width: 100%; box-sizing: border-box; }
+.tr-ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: .6rem 0; }
+.tr-ctrl .tr-range { flex: 1; min-width: 120px; }
+.tr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+.tr-code { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font: 12.5px/1.55 ui-monospace, Menlo, Consolas, monospace; padding: 4px 0; }
+.tr-ln { display: flex; white-space: pre; padding: 0 8px; }
+.tr-ln .no { color: var(--muted); width: 2.2em; text-align: right; margin-right: 10px; flex: none; user-select: none; }
+.tr-ln.prev { background: rgba(120, 130, 150, .12); }
+.tr-ln.cur { background: rgba(240, 180, 41, .30); font-weight: 600; }
+.tr-nar { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; padding: .4rem .8rem; font-size: .92rem; }
+.tr-nar p { margin: .35rem 0; }
+.tr-nar .tr-why { color: var(--text); }
+.tr-chg { margin: .2rem 0 .3rem; padding-left: 1.2rem; }
+.tr-frame { border: 1px solid var(--line); border-radius: 10px; margin: .5rem 0; background: var(--card); overflow: hidden; }
+.tr-frame.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tr-fh { padding: .3rem .6rem; font-weight: 600; background: var(--bg); font-size: .9rem; }
+.tr-frame table { width: 100%; border-collapse: collapse; font: 12.5px ui-monospace, Menlo, Consolas, monospace; }
+.tr-frame td { padding: .22rem .6rem; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.tr-frame td.tn { width: 34%; color: var(--muted); white-space: nowrap; }
+.tr-frame tr.chg td { background: rgba(240, 180, 41, .22); }
+.tr-out-h { margin-top: .5rem; font-size: .85rem; }
+.tr-out { min-height: 2.4em; max-height: 160px; overflow: auto; white-space: pre-wrap; }
+@media (min-width: 900px) { .tr-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tr-code { max-height: 480px; } }

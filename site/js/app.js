@@ -393,11 +393,13 @@ async function renderProblem(id) {
           <button id="reset">처음 코드로</button>
           <button id="sol">정답 보기</button>
           ${p.track === 'sql' ? '' : '<button id="flowbtn" type="button">🗺️ 도식 보기</button>'}
+          ${(p.track === 'python' || p.track === 'ds') && !p.predict ? '<button id="tracebtn" type="button">🔬 한 줄씩 따라가기</button>' : ''}
           ${next ? '<button id="nextbtn" type="button" class="ghost">다음 문제 →</button>' : ''}
         </div>
         <div class="muted keyhint">단축키: <kbd>${modKey()}</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> 제출 · <kbd>${modKey()}</kbd>+<kbd>Enter</kbd> 실행 · <kbd>${modKey()}</kbd>+<kbd>Enter</kbd> 두 번 연속 또는 <kbd>Option/Alt</kbd>+<kbd>Enter</kbd> 도 제출</div>
         <div id="result"></div>
         <div id="flowbox"></div>
+        <div id="tracebox"></div>
         <div id="solbox"></div>
       </section>
     </div>
@@ -407,6 +409,7 @@ async function renderProblem(id) {
   const $code = document.getElementById('code');
   const $res = document.getElementById('result');
   wireFlow(p, $code);
+  wireTrace(p, $code);
   $code.value = p.predict ? (store.getCode(id) ?? '') : initial;
   if (p.predict) {
     $code.placeholder = '예상 출력을 그대로 적어 보세요 (여러 줄이면 줄을 바꿔서)';
@@ -597,6 +600,50 @@ async function renderQuiz(p) {
       runBtn.disabled = false;
     };
   }
+}
+
+// 🔬 한 줄씩 따라가기: 코드를 실제로 실행하면서 변수·함수 프레임이 바뀌는 모습을 단계별로 보여 준다 (파이썬)
+function wireTrace(p, $code) {
+  const btn = document.getElementById('tracebtn'), box = document.getElementById('tracebox');
+  if (!btn || !box) return;
+  let open = false, stopPlay = null;
+  const firstCall = (p.tests || []).find(t => t.visible && !/\n/.test(t.call))?.call || '';
+  const render = () => {
+    const hasInput = /\binput\s*\(/.test($code.value);
+    const needCall = !!p.tests && !p.setup;
+    box.innerHTML = `<div class="flowbox tracewrap">
+      <div class="muted" style="font-size:.88rem">내 코드를 <b>실제로 실행</b>하면서 한 줄씩 멈춰 가며 변수와 함수의 작업 공간(프레임)이 어떻게 변하는지 보여 줘요.${needCall ? ' 이 문제는 함수만 만들어 두는 코드라서, 아래 "불러 볼 식"으로 함수를 한 번 불러서 따라가요.' : ''}</div>
+      ${needCall ? `<label class="tr-row">불러 볼 식 <input id="trcall" class="tr-in" value="${esc(firstCall)}" placeholder='예: add(2, 3)' spellcheck="false"></label>` : ''}
+      ${hasInput ? '<label class="tr-row">input()에 넣을 값 (줄마다 하나) <textarea id="trinp" class="tr-in" rows="2" spellcheck="false"></textarea></label>' : ''}
+      <div class="actions"><button id="trgo" class="primary" type="button">▶ 따라가기 시작</button></div>
+      <div id="trplay"></div></div>`;
+    document.getElementById('trgo').onclick = async () => {
+      const $play = document.getElementById('trplay'), go = document.getElementById('trgo');
+      const code = $code.value;
+      if (!code.trim()) { $play.innerHTML = '<div class="status info">코드를 먼저 써 보세요.</div>'; return; }
+      go.disabled = true; stopPlay?.(); stopPlay = null;
+      $play.innerHTML = '<div class="status info">준비 중…</div>';
+      try {
+        const eng = await getEngine(p.track);
+        await eng.ensure(msg => { $play.innerHTML = `<div class="status info">${esc(msg)}</div>`; });
+        const datasets = {};
+        for (const n of p.datasets || []) datasets[n] = await loadCsv(n);
+        const mod = await import('./trace.js');
+        const call = (document.getElementById('trcall')?.value || '').trim();
+        const inputs = (document.getElementById('trinp')?.value || '').split('\n').filter((x, i, a) => x !== '' || i < a.length - 1);
+        const tr = await mod.runTrace({ code, call, inputs, engine: eng, datasets, packages: p.packages || [] }, msg => { $play.innerHTML = `<div class="status info">${esc(msg)}</div>`; });
+        if (!tr.steps.length) {
+          $play.innerHTML = `<div class="status info">실행된 줄이 없어요. ${tr.error ? esc(tr.error) : '함수만 정의했다면 위의 "불러 볼 식"에 함수를 부르는 식을 적어 보세요.'}</div>`;
+        } else { $play.innerHTML = ''; stopPlay = mod.mountPlayer($play, tr, code); }
+      } catch (e) { $play.innerHTML = `<div class="status bad">${esc(e.message || e)}</div>`; }
+      go.disabled = false;
+    };
+  };
+  btn.onclick = () => {
+    open = !open;
+    btn.textContent = open ? '🔬 따라가기 닫기' : '🔬 한 줄씩 따라가기';
+    if (open) render(); else { stopPlay?.(); stopPlay = null; box.innerHTML = ''; }
+  };
 }
 
 // 🗺️ 도식 보기: 지금 편집기에 있는 코드의 흐름을 순서도로 보여 준다 (칸을 누르면 그 줄이 선택돼요)
