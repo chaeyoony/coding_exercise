@@ -203,3 +203,14 @@ svg.flow .fl-lab { font-size: 11px; fill: var(--muted); font-family: inherit; }
 .tr-out-h { margin-top: .5rem; font-size: .85rem; }
 .tr-out { min-height: 2.4em; max-height: 160px; overflow: auto; white-space: pre-wrap; }
 @media (min-width: 900px) { .tr-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tr-code { max-height: 480px; } }
+
+/* 도식 위에서 따라가기: 지금 실행 중인 칸 표시 */
+.tr-top { position: sticky; top: 52px; z-index: 4; background: var(--card); padding: 4px 0 6px; border-bottom: 1px solid var(--line); margin-top: .5rem; }
+.tr-top .tr-nar { max-height: 30vh; overflow: auto; }
+#fldiag.tracing svg.flow .fl-n:not(.seen):not(.run):not(.wait) { opacity: .42; }
+svg.flow .fl-n.seen rect, svg.flow .fl-n.seen path { stroke-width: 2.4; }
+svg.flow .fl-n.run rect, svg.flow .fl-n.run path { stroke: #e8590c; stroke-width: 4.5; filter: drop-shadow(0 0 5px rgba(232, 89, 12, .75)); }
+svg.flow .fl-n.wait rect, svg.flow .fl-n.wait path { stroke: #e8590c; stroke-width: 3; stroke-dasharray: 6 3; }
+svg.flow .fl-n.pick rect, svg.flow .fl-n.pick path { stroke-width: 3; }
+.flowbox .fl-scroll { max-height: 70vh; }
+.tr-setup { margin: .6rem 0; padding: .5rem .7rem; border: 1px dashed var(--line); border-radius: 10px; }

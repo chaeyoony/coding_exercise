@@ -163,7 +163,7 @@ function parsePython(code) {
       const name = m ? m[1] : head.replace(/^(async\s+)?def\s+/, '');
       const params = m ? m[2].replace(/\s+/g, ' ').trim() : '';
       const body = bodyOf(ln, rest, prefix + name + '.');
-      funcs.push({ name: prefix + name, params, body, l1: ln.l1, l2: ln.l2 });
+      funcs.push({ name: prefix + name, params, body, l1: ln.l1, l2: ln.l2, end: Math.max(ln.l2, L[st.i - 1]?.l2 || 0) });
       return [{ t: 'stmt', kind: 'def', text: `함수 정의: ${name}(${params})`, l1: ln.l1, l2: ln.l2 }];
     }
     if (k === 'class') {
@@ -296,8 +296,8 @@ function parseR(code) {
       const params = readParens();
       const fb = body();
       const l2 = lineAt(Math.max(0, p - 1));
-      funcs.push({ name: m[1], params, body: implicitReturn(fb), l1, l2 });
-      return [{ t: 'stmt', kind: 'def', text: `함수 정의: ${m[1]}(${params})`, l1, l2 }];
+      funcs.push({ name: m[1], params, body: implicitReturn(fb), l1, l2, end: l2 });
+      return [{ t: 'stmt', kind: 'def', text: `함수 정의: ${m[1]}(${params})`, l1, l2: l1 }];
     }
     const txt = readExpr();
     const l2 = lineAt(Math.max(0, p - 1));
@@ -524,8 +524,8 @@ function layLoop(nd, lang) {
 }
 
 /* ---------------------------------------------------------------- 그리기 */
-function drawDiagram(title, nodes, lang, startText, endText) {
-  const start = leaf('stadium', 'fl-start', startText, { maxLines: 2 });
+function drawDiagram(title, nodes, lang, startText, endText, meta = {}) {
+  const start = leaf('stadium', 'fl-start', startText, { maxLines: 2, l1: meta.l1, l2: meta.l1 });
   const body = layNodes(nodes, lang);
   const items = [start];
   if (!body.empty) items.push(body);
@@ -536,7 +536,8 @@ function drawDiagram(title, nodes, lang, startText, endText) {
   const W = Math.ceil(root.w + PAD * 2), H = Math.ceil(root.h + PAD * 2);
   const ctx = { out: [], mk: 'fa' + (++UID) };
   root.render(PAD, PAD, ctx);
-  const svg = `<svg class="flow" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">` +
+  const data = meta.main ? ' data-main="1"' : ` data-func="${esc((meta.func || '').split('.').pop())}" data-l1="${meta.l1 || 0}" data-end="${meta.end || 0}"`;
+  const svg = `<svg class="flow"${data} xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">` +
     `<defs><marker id="${ctx.mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fl-head"/></marker></defs>` +
     ctx.out.join('') + '</svg>';
   return { title, svg, w: W, h: H };
@@ -546,10 +547,10 @@ export function flowDiagrams(code, lang) {
   const ir = lang === 'r' ? parseR(code) : parsePython(code);
   const out = [];
   const mainNodes = ir.main;
-  out.push(drawDiagram('프로그램이 위에서 아래로 실행되는 흐름', mainNodes, lang, '시작', '끝'));
+  out.push(drawDiagram('프로그램이 위에서 아래로 실행되는 흐름', mainNodes, lang, '시작', '끝', { main: true }));
   for (const f of ir.funcs) {
     const head = lang === 'r' ? `${f.name} <- function(${f.params})` : `def ${f.name}(${f.params})`;
-    out.push(drawDiagram(`함수 ${f.name}가 불렸을 때의 흐름`, f.body, lang, head + ' 호출됨', lang === 'py' ? '끝 (반환값 없음)' : '끝'));
+    out.push(drawDiagram(`함수 ${f.name}가 불렸을 때의 흐름`, f.body, lang, head + ' 호출됨', lang === 'py' ? '끝 (반환값 없음)' : '끝', { func: f.name, l1: f.l1, end: f.end }));
   }
   return out;
 }

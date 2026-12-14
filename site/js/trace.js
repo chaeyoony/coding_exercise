@@ -217,36 +217,69 @@ export async function runTrace({ code, call, inputs, engine, datasets, packages 
   return JSON.parse(line);
 }
 
-export function mountPlayer(box, trace, code) {
+// 도식(SVG)에서 이번 단계의 줄에 해당하는 칸을 찾는다
+function makeHighlighter(diagBox, steps) {
+  const info = [...diagBox.querySelectorAll('svg.flow')].map(sv => ({
+    sv, main: sv.dataset.main === '1', func: sv.dataset.func, l1: Number(sv.dataset.l1), end: Number(sv.dataset.end),
+    nodes: [...sv.querySelectorAll('.fl-n[data-l1]')].map(g => ({ g, a: Number(g.dataset.l1), b: Number(g.dataset.l2) })),
+  }));
+  const pick = (f, line) => {
+    const dg = f.mod ? info.find(d => d.main) : (info.find(d => !d.main && d.func === f.name && line >= d.l1 && line <= d.end) || info.find(d => !d.main && d.func === f.name));
+    if (!dg) return null;
+    let best = null;
+    for (const n of dg.nodes) if (n.a <= line && line <= n.b && (!best || n.b - n.a < best.b - best.a)) best = n;
+    return best && best.g;
+  };
+  const per = steps.map(st => st.stack.map((f, k) => ({ g: pick(f, f.line), cur: k === st.stack.length - 1 })));
+  return function apply(i) {
+    diagBox.querySelectorAll('.fl-n.run, .fl-n.wait, .fl-n.seen').forEach(el => el.classList.remove('run', 'wait', 'seen'));
+    for (let k = 0; k < i; k++) per[k].forEach(x => x.cur && x.g && x.g.classList.add('seen'));
+    per[i].forEach(x => { if (x.g) x.g.classList.add(x.cur ? 'run' : 'wait'); });
+    const cur = per[i].find(x => x.cur && x.g)?.g;
+    if (!cur) return;
+    const c = cur.closest('.fl-scroll');
+    if (c) {
+      const cr = c.getBoundingClientRect(), gr = cur.getBoundingClientRect();
+      c.scrollTop += gr.top - cr.top - c.clientHeight / 2 + gr.height / 2;
+      c.scrollLeft += gr.left - cr.left - c.clientWidth / 2 + gr.width / 2;
+      const r2 = c.getBoundingClientRect();
+      if (r2.bottom < 80 || r2.top > innerHeight - 40) c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  };
+}
+
+export function mountPlayer(box, trace, code, hooks = {}) {
   const lines = code.split('\n');
   const steps = trace.steps;
+  const hl = hooks.diagBox ? makeHighlighter(hooks.diagBox, steps) : null;
   let i = 0, timer = null;
   box.innerHTML = `
-    <div class="tr-ctrl">
-      <button type="button" data-a="first" title="처음">⏮</button><button type="button" data-a="prev" title="이전 단계">◀</button>
-      <button type="button" data-a="play" class="primary">▶ 자동 재생</button>
-      <button type="button" data-a="next" title="다음 단계">▶|</button><button type="button" data-a="last" title="끝">⏭</button>
-      <input type="range" min="0" max="${Math.max(0, steps.length - 1)}" value="0" class="tr-range"><span class="tr-pos muted"></span>
-    </div>
-    <div class="tr-grid">
-      <div class="tr-code" tabindex="0">${lines.map((t, k) => `<div class="tr-ln" data-n="${k + 1}"><span class="no">${k + 1}</span><span class="tx">${esc(t) || ' '}</span></div>`).join('')}</div>
-      <div class="tr-side"><div class="tr-nar"></div><div class="tr-fr"></div><div class="tr-out-h muted">📺 지금까지의 출력</div><pre class="tr-out out"></pre></div>
-    </div>
+    <div class="tr-top">
+      <div class="tr-ctrl">
+        <button type="button" data-a="first" title="처음">⏮</button><button type="button" data-a="prev" title="이전 단계">◀</button>
+        <button type="button" data-a="play" class="primary">▶ 자동 재생</button>
+        <button type="button" data-a="next" title="다음 단계">▶|</button><button type="button" data-a="last" title="끝">⏭</button>
+        <input type="range" min="0" max="${Math.max(0, steps.length - 1)}" value="0" class="tr-range"><span class="tr-pos muted"></span>
+      </div>
+      <div class="tr-nar"></div>
+    </div>`;
+  const bottom = hooks.bottomBox || box;
+  bottom.innerHTML = `
+    <div class="tr-fr"></div>
+    <div class="tr-out-h muted">📺 지금까지의 출력</div><pre class="tr-out out"></pre>
     ${trace.truncated ? '<p class="muted">⚠️ 단계가 너무 많아서 처음 400단계까지만 보여 줘요.</p>' : ''}
     ${trace.error ? `<p class="status bad">실행 중 오류: ${esc(trace.error)}${trace.err_line ? ` (${trace.err_line}번째 줄)` : ''}</p>` : ''}
-    ${trace.result != null ? `<p class="muted">호출한 식의 결과: <code>${esc(trace.result)}</code></p>` : ''}`;
-  const $ = s => box.querySelector(s);
-  const range = $('.tr-range'), pos = $('.tr-pos'), nar = $('.tr-nar'), fr = $('.tr-fr'), out = $('.tr-out'), codeEl = $('.tr-code');
+    ${trace.result != null ? `<p class="muted">호출한 식의 결과: <code>${esc(trace.result)}</code></p>` : ''}
+    <p class="muted" style="font-size:.82rem">도식에서 <b style="color:#e8590c">주황색 굵은 테두리</b>가 지금 실행 중인 칸, 점선 주황색은 함수를 부른 칸(돌아올 곳), 흐릿한 칸은 아직 지나가지 않은 칸이에요.</p>`;
+  const $ = s => box.querySelector(s) || bottom.querySelector(s);
+  const range = $('.tr-range'), pos = $('.tr-pos'), nar = $('.tr-nar'), fr = $('.tr-fr'), out = $('.tr-out');
   const show = () => {
     const s = steps[i];
     range.value = i; pos.textContent = `${i + 1} / ${steps.length} 단계`;
-    codeEl.querySelectorAll('.tr-ln').forEach(el => el.classList.remove('cur', 'prev'));
-    const cur = codeEl.querySelector(`.tr-ln[data-n="${s.line}"]`); cur?.classList.add('cur');
-    if (steps[i - 1]) codeEl.querySelector(`.tr-ln[data-n="${steps[i - 1].line}"]`)?.classList.add('prev');
-    if (cur) { const t = cur.offsetTop - codeEl.clientHeight / 2 + 12; codeEl.scrollTop = Math.max(0, t); }
     nar.innerHTML = narrate(steps, i, lines);
     fr.innerHTML = framesHtml(s, steps[i - 1]);
     out.textContent = s.out || '(아직 출력이 없어요)';
+    hl?.(i);
   };
   const go = n => { i = Math.min(steps.length - 1, Math.max(0, n)); show(); };
   const stop = () => { clearInterval(timer); timer = null; const b = $('[data-a=play]'); if (b) b.textContent = '▶ 자동 재생'; };
@@ -262,7 +295,6 @@ export function mountPlayer(box, trace, code) {
     go(a === 'first' ? 0 : a === 'last' ? steps.length - 1 : a === 'prev' ? i - 1 : i + 1);
   });
   range.oninput = () => { stop(); go(Number(range.value)); };
-  codeEl.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stop(); go(i + 1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stop(); go(i - 1); } });
   if (steps.length) go(0);
-  return stop;
+  return () => { stop(); hooks.diagBox?.querySelectorAll('.fl-n.run, .fl-n.wait, .fl-n.seen').forEach(el => el.classList.remove('run', 'wait', 'seen')); };
 }
