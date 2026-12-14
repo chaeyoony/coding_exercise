@@ -392,10 +392,12 @@ async function renderProblem(id) {
           <button id="submit" class="primary">제출</button>
           <button id="reset">처음 코드로</button>
           <button id="sol">정답 보기</button>
+          ${p.track === 'sql' ? '' : '<button id="flowbtn" type="button">🗺️ 도식 보기</button>'}
           ${next ? '<button id="nextbtn" type="button" class="ghost">다음 문제 →</button>' : ''}
         </div>
         <div class="muted keyhint">단축키: <kbd>${modKey()}</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> 제출 · <kbd>${modKey()}</kbd>+<kbd>Enter</kbd> 실행 · <kbd>${modKey()}</kbd>+<kbd>Enter</kbd> 두 번 연속 또는 <kbd>Option/Alt</kbd>+<kbd>Enter</kbd> 도 제출</div>
         <div id="result"></div>
+        <div id="flowbox"></div>
         <div id="solbox"></div>
       </section>
     </div>
@@ -404,6 +406,7 @@ async function renderProblem(id) {
   wireHints(p);
   const $code = document.getElementById('code');
   const $res = document.getElementById('result');
+  wireFlow(p, $code);
   $code.value = p.predict ? (store.getCode(id) ?? '') : initial;
   if (p.predict) {
     $code.placeholder = '예상 출력을 그대로 적어 보세요 (여러 줄이면 줄을 바꿔서)';
@@ -594,6 +597,43 @@ async function renderQuiz(p) {
       runBtn.disabled = false;
     };
   }
+}
+
+// 🗺️ 도식 보기: 지금 편집기에 있는 코드의 흐름을 순서도로 보여 준다 (칸을 누르면 그 줄이 선택돼요)
+function wireFlow(p, $code) {
+  const btn = document.getElementById('flowbtn'), box = document.getElementById('flowbox');
+  if (!btn || !box) return;
+  const lang = p.track === 'r' ? 'r' : 'py';
+  let open = false, timer = null, mod = null;
+  const selectLines = (l1, l2) => {
+    const lines = $code.value.split('\n');
+    let a = 0; for (let i = 0; i < l1 - 1; i++) a += (lines[i] ?? '').length + 1;
+    let b = a; for (let i = l1 - 1; i < Math.min(l2, lines.length); i++) b += lines[i].length + 1;
+    $code.focus(); $code.setSelectionRange(a, Math.max(a, b - 1));
+    const lh = parseFloat(getComputedStyle($code).lineHeight) || 20;
+    $code.scrollTop = Math.max(0, (l1 - 3) * lh);
+  };
+  const draw = async () => {
+    mod ??= await import('./flow.js');
+    const code = $code.value;
+    if (!code.trim()) { box.innerHTML = '<div class="flowbox"><span class="muted">코드를 먼저 써 보세요. 쓰는 대로 도식이 그려져요.</span></div>'; return; }
+    let ds;
+    try { ds = mod.flowDiagrams(code, lang); } catch (e) { box.innerHTML = `<div class="flowbox"><span class="muted">이 코드는 도식으로 바꾸지 못했어요. (${esc(e.message || e)})</span></div>`; return; }
+    box.innerHTML = `<div class="flowbox">
+      <div class="fl-legend"><span><i style="background:var(--accent);border-color:var(--accent)"></i>시작·끝</span><span><i style="border-color:var(--accent)"></i>실행</span><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>입력·출력</span><span><i style="background:rgba(240,180,41,.25);border-color:#d9a21b"></i>조건·반복</span><span><i style="background:rgba(46,160,67,.2);border-color:#2ea043"></i>반환</span><span><i style="background:rgba(138,99,210,.2);border-color:#8a63d2"></i>break·continue</span><span><i style="background:rgba(220,53,69,.18);border-color:#dc3545"></i>오류</span></div>
+      <div class="muted" style="font-size:.85rem">화살표를 따라 위에서 아래로 읽어요. 칸을 누르면 코드에서 그 줄이 선택돼요. 코드를 고치면 도식도 따라 바뀌어요.</div>
+      ${ds.map(d => `<div class="fl-title">${esc(d.title)}</div><div class="fl-scroll">${d.svg}</div>`).join('')}</div>`;
+    box.querySelectorAll('.fl-n[data-l1]').forEach(g => g.addEventListener('click', () => {
+      box.querySelectorAll('.fl-n.on').forEach(x => x.classList.remove('on')); g.classList.add('on');
+      selectLines(Number(g.dataset.l1), Number(g.dataset.l2));
+    }));
+  };
+  btn.onclick = () => {
+    open = !open;
+    btn.textContent = open ? '🗺️ 도식 닫기' : '🗺️ 도식 보기';
+    if (open) draw(); else box.innerHTML = '';
+  };
+  $code.addEventListener('input', () => { if (!open) return; clearTimeout(timer); timer = setTimeout(draw, 500); });
 }
 
 async function judge(p, eng, code, submit, $res, setStatus) {

@@ -151,3 +151,29 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 .35em;font-size:.85
 .note .when { margin: .4rem 0 1rem; padding: .6rem .9rem; border-left: 4px solid #f0b429; background: rgba(240, 180, 41, .10); border-radius: 0 8px 8px 0; font-size: .93em; }
 .note .when ul { margin: .35rem 0 0; padding-left: 1.2rem; }
 .note .when li { margin: .2rem 0; }
+
+/* 도식 보기 (코드 흐름 순서도) */
+.flowbox { margin-top: .8rem; border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; background: var(--card); }
+.flowbox .fl-title { font-weight: 700; margin: .9rem 0 .3rem; }
+.flowbox .fl-title:first-of-type { margin-top: .2rem; }
+.flowbox .fl-scroll { overflow: auto; max-width: 100%; border: 1px dashed var(--line); border-radius: 10px; padding: 6px; background: var(--bg); }
+.flowbox .fl-legend { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .82rem; color: var(--muted); margin: .4rem 0; }
+.flowbox .fl-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; border: 1.5px solid; vertical-align: -1px; margin-right: 4px; }
+svg.flow { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK KR", monospace; font-size: 12.5px; }
+svg.flow text { fill: var(--text); text-anchor: middle; }
+svg.flow .fl-n { cursor: pointer; }
+svg.flow .fl-n rect, svg.flow .fl-n path { stroke-width: 1.6; fill: var(--card); stroke: var(--accent); }
+svg.flow .fl-n:hover rect, svg.flow .fl-n:hover path, svg.flow .fl-n.on rect, svg.flow .fl-n.on path { stroke-width: 3; }
+svg.flow .fl-io path { fill: var(--accent-soft); }
+svg.flow .fl-cond path, svg.flow .fl-loop path { fill: rgba(240, 180, 41, .20); stroke: #d9a21b; }
+svg.flow .fl-def rect { stroke-dasharray: 5 3; stroke: var(--muted); fill: var(--card); }
+svg.flow .fl-try rect { stroke-dasharray: 5 3; stroke: #d9a21b; fill: rgba(240, 180, 41, .12); }
+svg.flow .fl-ret rect { fill: rgba(46, 160, 67, .18); stroke: #2ea043; }
+svg.flow .fl-err rect { fill: rgba(220, 53, 69, .15); stroke: #dc3545; }
+svg.flow .fl-jump rect { fill: rgba(138, 99, 210, .17); stroke: #8a63d2; }
+svg.flow .fl-start rect { fill: var(--accent); stroke: var(--accent); }
+svg.flow .fl-start text { fill: #fff; font-weight: 600; }
+svg.flow .fl-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.flow .fl-edge.dashed { stroke-dasharray: 5 4; }
+svg.flow .fl-head { fill: var(--muted); }
+svg.flow .fl-lab { font-size: 11px; fill: var(--muted); font-family: inherit; }

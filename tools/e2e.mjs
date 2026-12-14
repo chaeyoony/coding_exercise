@@ -61,6 +61,19 @@ await page.goto(base.replace('#/', '#/t/python'));
 await page.waitForSelector('[data-mode="level"]');
 await page.click('[data-mode="level"]');
 check('난이도순 보기가 열림', (await page.locator('details.cat summary').first().innerText()).includes('난이도'));
+// 도식 보기: 코드 흐름 순서도
+await page.goto(base + 'p/py-011');
+await page.waitForSelector('#code');
+await page.fill('#code', 'def f(n):\n    t = 0\n    for i in range(n):\n        if i % 2 == 0:\n            t += i\n    return t\nprint(f(4))\n');
+await page.click('#flowbtn');
+await page.waitForSelector('svg.flow');
+check('도식 보기: 본문+함수 도식 2개가 그려짐', (await page.locator('svg.flow').count()) === 2);
+await page.locator('svg.flow .fl-n[data-l1="5"]').first().click();
+check('도식의 칸을 누르면 코드의 그 줄이 선택됨', (await page.evaluate(() => { const c = document.getElementById('code'); return c.value.slice(c.selectionStart, c.selectionEnd); })).includes('t += i'));
+await page.goto(base + 'p/sql-007');
+await page.waitForSelector('#code');
+check('SQL 에는 도식 보기 버튼이 없음', (await page.locator('#flowbtn').count()) === 0);
+
 // 기초 노트
 await page.goto(base + 'n/py-lambda');
 await page.waitForSelector('.note');
