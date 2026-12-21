@@ -45,6 +45,11 @@ async function run(type, payload, status) {
     return res.result;
   } catch (e) {
     if (e.message === 'TIMEOUT') return { ok: false, error: '실행 시간이 너무 오래 걸려요. 무한 반복이 있는지 확인해 보세요. (엔진을 다시 시작했어요)', stdout: '' };
+    if (/Maximum call stack|fatally failed/.test(e.message)) {
+      try { worker && worker.terminate(); } catch {}
+      worker = null; ready = null; warmed.clear();
+      return { ok: false, error: '함수가 자기 자신을 끝없이 불러서(무한 재귀) 엔진이 멈췄어요. 엔진을 다시 시작했어요.\n힌트: __eq__ 안에서 self == other 를 쓰면 __eq__ 를 다시 부르니 끝나지 않아요. self.x == other.x and self.y == other.y 처럼 값을 하나씩 비교하세요.', stdout: '' };
+    }
     return { ok: false, error: '엔진 오류: ' + e.message, stdout: '' };
   }
 }

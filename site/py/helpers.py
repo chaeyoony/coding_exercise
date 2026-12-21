@@ -71,6 +71,16 @@ def _fmt_exc(e):
     for f in frames:
         src = (f.line or "").strip()
         lines.append(f"  {f.lineno}번째 줄: {src}" if src else f"  {f.lineno}번째 줄")
+    if isinstance(e, RecursionError):
+        uniq = []
+        for l in lines:
+            if l not in uniq:
+                uniq.append(l)
+        lines = uniq
+        hint = ("\n힌트: 함수가 자기 자신을 끝없이 불러서 멈췄어요(무한 재귀). "
+                "__eq__ 안에서 self == other 를 쓰면 __eq__ 를 또 부르니, "
+                "self.x == other.x and self.y == other.y 처럼 값을 하나씩 비교하세요.")
+        return "\n".join(lines) + "\nRecursionError: 재귀가 너무 깊어요" + hint
     head = f"{type(e).__name__}: {e}"
     return ("\n".join(lines) + "\n" if lines else "") + head
 

@@ -17,6 +17,7 @@ self.onmessage = async e => {
       py = await loadPyodide({ indexURL: new URL('../../vendor/', import.meta.url).href });
       const helpers = await (await fetch(new URL('../../py/helpers.py', import.meta.url))).text();
       py.runPython(helpers);
+      py.runPython('import sys\nsys.setrecursionlimit(300)');
       postMessage({ id, ok: true });
       return;
     }
