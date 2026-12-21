@@ -1223,6 +1223,71 @@ write.csv(df, "f.csv", row.names = FALSE); read.csv("f.csv")
 read.csv(text = "name,score\na,80")                     # 글자를 CSV처럼 읽기
 suppressWarnings(as.numeric("x"))                       # 숫자 변환 실패는 NA</pre>
 `),
+  n('ds-pandas-clean', 'ds', 'pandas 데이터 정제·텍스트 정제', `
+<h3>순서 잡기: 데이터 정제 한눈에</h3>
+<pre class="out"># 1) 살펴보기   df.shape, df.head(), df.dtypes, df.isna().sum()
+# 2) 글자 정리   공백·대소문자·표기 통일 (.str)
+# 3) 결측 처리   fillna / dropna  (의미를 따져서!)
+# 4) 형 변환     숫자·날짜로 바꾸기
+# 5) 중복 제거   '정리를 끝낸 뒤에' drop_duplicates
+# 6) 분석        groupby · agg · merge</pre>
+<h3>살펴보기·고르기</h3>
+<pre class="out">df.shape            # (행 수, 열 수)
+df.head(3); df.dtypes; df.isna().sum()
+df["col"].unique(); df["col"].value_counts()
+df[["a", "b"]]                          # 열 여러 개는 이중 대괄호
+df[df["x"] &gt;= 4]                        # 행 거르기
+df[(df.a == 1) &amp; (df.b &lt;= 2)]           # 여러 조건: &amp; | 와 괄호
+df[df["p"].isin(["a", "b"])]
+np.where(조건, "참일때", "거짓일때")      # IF</pre>
+<h3>결측치</h3>
+<pre class="out">df["x"].isna(); df["x"].notna()         # == NaN 은 안 돼요
+df["x"].fillna("미등록"); df["x"].fillna(df["x"].median())
+df.dropna(subset=["x"])                 # 그 열이 빈 행만 버리기
+df.dropna()                             # 어느 열이든 비면 버리기 (많이 줄어요)
+(df.isna().mean() * 100).round(1)       # 열별 결측 비율(%)</pre>
+<h3>중복·자료형·값 바꾸기</h3>
+<pre class="out">df.drop_duplicates()                     # 모든 열이 같은 행
+df.drop_duplicates(subset=["email"], keep="first")
+pd.to_numeric(s, errors="coerce")        # 못 바꾸면 NaN
+s.map({"a": "에이"}); s.replace({"서울시": "서울"})
+df.rename(columns={"옛": "새"}); s.clip(lower=0, upper=100)
+# IQR 이상치: Q1 - 1.5*IQR 보다 작거나 Q3 + 1.5*IQR 보다 큰 값</pre>
+<h3>텍스트 정제: .str 메서드</h3>
+<pre class="out">s.str.strip(); s.str.lower(); s.str.upper(); s.str.title()
+s.str.len(); s.str.contains("추천", na=False)
+s.str.replace(",", "", regex=False)      # 그냥 글자 바꾸기/지우기
+s.str.split("@", expand=True)            # 열 여러 개로 나누기
+s.str.split().str.len()                  # 단어 수
+s.str[:4]                                # 앞 4글자 (슬라이싱)
+# 빈 칸(NaN)이 있으면 먼저 fillna("") 로 채워 두면 안전</pre>
+<h3>정규식 (regex=True)</h3>
+<pre class="out">\\d  숫자 하나     \\D  숫자 아님     \\s  공백     \\S  공백 아님     \\w  글자·숫자·밑줄
++   1개 이상      *   0개 이상      ?   있어도 없어도    {3}  정확히 3개    |  또는
+[가-힣]  한글 한 글자      [^\\w\\s]  글자·공백이 아닌 것(특수문자)
+( )  묶어서 꺼내기          \\1 \\2  묶은 덩어리 다시 쓰기
+
+s.str.replace(r"\\s+", " ", regex=True)                       # 공백 정리
+s.str.replace(r"\\D", "", regex=True)                         # 숫자만
+s.str.replace(r"(\\d{3})(\\d{4})(\\d{4})", r"\\1-\\2-\\3", regex=True)
+s.str.findall(r"#(\\w+)")                 # 해시태그 목록 (리스트)
+s.str.extract(r"(\\d+)일")                # 첫 번째 괄호 부분만 꺼내기
+s.str.contains("고장|불량")              # 둘 중 하나</pre>
+<h3>날짜·시간</h3>
+<pre class="out">d = pd.to_datetime(s)                    # 글자 → 날짜
+d.dt.year; d.dt.month; d.dt.hour; d.dt.day_name()
+d.dt.strftime("%Y-%m-%d")                # 날짜 → 원하는 모양의 글자
+pd.to_datetime("20230105", format="%Y%m%d")
+(pd.Timestamp("2023-12-31") - d).dt.days # 일수 차이
+pd.cut(hour, bins=[0, 6, 12, 18, 24], labels=[...], right=False)</pre>
+<h3>프로젝트 흐름 (고객 명단 정리)</h3>
+<pre class="out">df["name"]  = df["name"].str.strip().str.title()
+df["email"] = df["email"].str.strip().str.lower()
+df["city"]  = df["city"].str.strip().replace({"서울시": "서울"})
+df["amount"] = pd.to_numeric(df["amount"].str.replace(",", "", regex=False))
+df = df.drop_duplicates(subset=["email"])   # 정리 후에! 정리 전엔 같은 사람이 안 잡혀요
+df.groupby("city")["amount"].agg(n="count", avg="mean")</pre>
+`),
   n('r-clean-project', 'r', 'R 데이터 정제와 프로젝트 흐름', `
 <h3>문자열 정리</h3>
 <pre class="out">trimws(x); gsub("\\s+", "", x)      # 앞뒤 공백 / 모든 공백 지우기
@@ -1526,6 +1591,15 @@ export const CATEGORY_NOTES = {
   "람다 ② map·filter": ["py-lambda","py-err-lib"],
   "람다 ③ 정렬·min·max의 key": ["py-lambda","py-comp","py-err-lib"],
   "람다 ④ 응용": ["py-lambda","py-iter-deco"],
+  "pandas ① 시작하기: 표 살펴보기": ["ds-pandas-clean","ds-pandas"],
+  "pandas ② 열·행 고르기와 조건": ["ds-pandas-clean","ds-pandas"],
+  "pandas ③ 결측치 다루기": ["ds-pandas-clean","ds-pandas"],
+  "pandas ④ 중복·자료형·값 바꾸기": ["ds-pandas-clean","ds-pandas"],
+  "pandas ⑤ 텍스트 정제 ① .str 기본": ["ds-pandas-clean","ds-pandas"],
+  "pandas ⑥ 텍스트 정제 ② 정규식": ["ds-pandas-clean","ds-pandas"],
+  "pandas ⑦ 날짜·시간 정제": ["ds-pandas-clean","ds-pandas"],
+  "pandas ⑧ 프로젝트 ① 고객 명단 정리 (단계별)": ["ds-pandas-clean","ds-pandas"],
+  "pandas ⑨ 프로젝트 ② 후기 텍스트 분석": ["ds-pandas-clean","ds-pandas"],
   "데이터 분석": ["ds-pandas"],
   "데이터 정제": ["ds-pandas"],
   "통계": ["ds-stats-py","ds-numpy"],

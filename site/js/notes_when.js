@@ -755,6 +755,27 @@ export const WHEN = {
       ['file.exists', '파일이 없을 때 안전하게 처리하려고'],
     ],
   },
+  'ds-pandas-clean': {
+    '살펴보기·고르기': [
+      ['shape / head / dtypes', '데이터를 받자마자 크기·모양·자료형 확인'],
+      ['isna().sum()', '열마다 비어 있는 칸이 몇 개인지'],
+      ['df[조건]', 'SQL 의 WHERE 처럼 행 거르기 (& | 와 괄호)'],
+    ],
+    '결측·중복·형 변환': [
+      ['fillna / dropna', '빈 칸을 채울지 행을 버릴지 정할 때'],
+      ['drop_duplicates', '같은 사람이 여러 줄일 때 (정리한 뒤에!)'],
+      ['to_numeric / astype', '"12,000원" 같은 글자를 계산 가능한 숫자로'],
+    ],
+    '텍스트 정제': [
+      ['.str.strip / lower / title', '공백·대소문자 통일 (이름, 이메일, 코드)'],
+      ['.str.replace', '글자 바꾸기·지우기 (정규식은 regex=True)'],
+      ['.str.contains / findall / extract', '키워드·해시태그·숫자 찾기와 꺼내기'],
+    ],
+    '날짜 정제': [
+      ['to_datetime / .dt', '제각각인 날짜 글자를 날짜로, 월·요일·시 꺼내기'],
+      ['날짜 뺄셈 .dt.days', '가입 후 며칠, 처리 시간'],
+    ],
+  },
   'r-clean-project': {
     '문자열 정리': [
       ['trimws / gsub', '표를 합치기 전에 공백·쉼표를 정리'],

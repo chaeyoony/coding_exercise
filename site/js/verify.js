@@ -110,7 +110,7 @@ async function verifyOne(p) {
   if (!res.ok) return { pub, errors: ['정답 코드 오류: ' + res.error] };
   pub.expected = res.table;
   if (!res.table.rows.length) problems.push('정답 결과가 0행이에요');
-  if (!p.cross) problems.push('교차검증 코드(cross)가 없어요');
+  if (!p.cross) { if (!p.noCross) problems.push('교차검증 코드(cross)가 없어요'); }
   else {
     const ce = ENGINES[p.cross.lang];
     await ce.ensure();
