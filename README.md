@@ -44,5 +44,6 @@ npm run serve        # http://localhost:8080
 
 ## 알려진 한계
 - 딥러닝은 PyTorch/TensorFlow 를 브라우저에서 돌릴 수 없어서 numpy 로 원리를 직접 구현하는 문제로 구성했습니다.
-- R 패키지는 `site/vendor/webr-repo/` 에 미리 받아 둔 것만 쓸 수 있습니다. (ggplot2 등은 미포함) 새 패키지를 넣으려면 `https://repo.r-wasm.org/bin/emscripten/contrib/4.6/` 에서 해당 `.tgz` 와 의존 패키지를 받아 같은 폴더에 두고 `PACKAGES`, `PACKAGES.gz` 에 항목을 추가합니다.
+- 그래프 문제는 파이썬 `matplotlib`, R `ggplot2`·기본 그래프를 씁니다. 그림 모양이 아니라 그래프에 담긴 데이터(와 문제에서 요구한 제목·축 이름·범례)를 비교해 채점합니다. 한글 글꼴은 NanumGothic(OFL, `site/vendor/fonts/`)입니다.
+- R 패키지는 `site/vendor/webr-repo/` 에 미리 받아 둔 것만 쓸 수 있습니다. 새 패키지를 넣으려면 `https://repo.r-wasm.org/bin/emscripten/contrib/4.6/` 에서 해당 `.tgz` 와 의존 패키지를 받아 같은 폴더에 두고 `PACKAGES`, `PACKAGES.gz` 에 항목을 추가합니다.
 - 첫 실행은 엔진을 불러오느라 느립니다. (R 은 특히 오래 걸림)

@@ -1260,6 +1260,107 @@ r (-1~1)             0.7 이상 강함, 0.4 이상 중간, 0.1 이상 약함
 R²                   모형이 변동을 몇 % 설명하는가 (변수 추가하면 항상 커지니 수정 R²도 보기)
 Cook 거리            큰 값 = 회귀선을 흔드는 영향점</pre>
 `),
+  n('ds-merge', 'ds', 'pandas 합치기·피벗·기간 집계', `
+<h3>합치기 (VLOOKUP / JOIN)</h3>
+<pre class="out">a.merge(b, on="키", how="left")        # 왼쪽 행을 모두 남김
+# how: inner(둘 다 있는 것) left right outer(전부)
+a.merge(b, left_on="dept_code", right_on="code")
+a.merge(b, on="키", how="left", indicator=True)   # _merge 열로 짝 없는 행 찾기
+b.drop_duplicates(subset=["키"], keep="last")      # 키 중복이면 행이 불어남!
+pd.concat([jan, feb], ignore_index=True)          # 아래로 이어 붙이기</pre>
+<h3>집계·피벗</h3>
+<pre class="out">g = df.groupby("key", as_index=False).agg(n=("id","count"), total=("amt","sum"))
+df.pivot_table(index="월", columns="분류", values="금액", aggfunc="sum", fill_value=0)
+pd.crosstab(df["city"], df["grade"])              # 개수만 세는 피벗
+wide.melt(id_vars="name", var_name="subject", value_name="score")
+df["date"].str[:7]                                # '2024-01' 월 만들기
+s.diff()                                          # 전월 대비
+df.groupby("c")["v"].rank(ascending=False, method="min")  # 그룹 안 순위</pre>
+`),
+  n('r-join', 'r', 'R 합치기·피벗 (dplyr·tidyr)', `
+<h3>합치기</h3>
+<pre class="out">left_join(a, b, by = "키")          inner_join / full_join
+anti_join(a, b, by = "키")          # b 에 짝이 없는 a 의 행
+left_join(a, b, by = c("왼쪽"="오른쪽"))
+bind_rows(a, b)                     # 아래로 이어 붙이기
+b %&gt;% group_by(키) %&gt;% slice_tail(n = 1)   # 중복 키는 마지막만</pre>
+<h3>집계·피벗</h3>
+<pre class="out">df %&gt;% group_by(k) %&gt;% summarise(total = sum(x), n = n())
+count(df, a, b)
+tidyr::pivot_wider(names_from = 분류, values_from = 금액, values_fill = 0)
+tidyr::pivot_longer(cols = -name, names_to = "subject", values_to = "score")
+substr(date, 1, 7)    lag(x)    min_rank(desc(x))</pre>
+`),
+  n('ds-text', 'ds', '파이썬 텍스트 분석', `
+<h3>단어 나누고 세기</h3>
+<pre class="out">clean = s.str.replace(r"[^가-힣a-zA-Z0-9 ]", "", regex=True)
+words = clean.str.split().explode()           # 단어 한 개가 한 행
+words = words[~words.isin(stopwords)]         # 불용어 제거
+words.value_counts().head(10)</pre>
+<h3>키워드·감성</h3>
+<pre class="out">s.str.contains("환불|불량")                    # 들어 있나 (True/False)
+np.select([조건1, 조건2], ["값1","값2"], default="기타")
+tokens.apply(lambda ws: sum(w in pos for w in ws) - sum(w in neg for w in ws))</pre>
+`),
+  n('r-text', 'r', 'R 텍스트 분석·파일 읽기', `
+<h3>텍스트</h3>
+<pre class="out">clean &lt;- gsub("[^가-힣a-zA-Z0-9 ]", "", x)
+words &lt;- unlist(strsplit(clean, " +"))
+words &lt;- words[!(words %in% stop)]
+count(data.frame(w = words), w) %&gt;% arrange(desc(n))
+grepl("배송", x)          case_when(조건 ~ 값, TRUE ~ 기본값)</pre>
+<h3>파일 읽기·저장</h3>
+<pre class="out">read.csv(text = t)   read.csv("파일.csv", sep = ";", skip = 2)
+header = FALSE, col.names = , colClasses = "character"
+na.strings = c("-", "없음")
+read.delim(...)      # 탭 구분
+write.csv(df, "out.csv", row.names = FALSE, fileEncoding = "UTF-8")</pre>
+`),
+  n('ds-io-apply', 'ds', '파일 읽기·저장과 apply·lambda', `
+<h3>불러오기·저장</h3>
+<pre class="out">pd.read_csv("파일.csv")        # 연습에서는 io.StringIO(text)
+sep=";"  header=None  names=[...]  skiprows=2
+dtype={"code": str}       # 앞자리 0 지키기
+na_values=["-","없음"]    thousands=","    usecols=[...]
+df.to_csv("out.csv", index=False, encoding="utf-8-sig")  # 엑셀 한글</pre>
+<h3>apply·lambda</h3>
+<pre class="out">s.apply(lambda x: ...)          # 값 하나씩
+s.map({"a": 1})                 # 사전으로 바꾸기
+df.apply(함수, axis=1)          # 행 하나씩 (row["열"])
+df.groupby("g")["v"].agg(lambda s: s.max() - s.min())
+df.sort_values("g", key=lambda s: s.map(순서))
+# 열끼리 바로 계산할 수 있으면 apply 보다 빠르고 간단해요</pre>
+`),
+  n('ds-viz', 'ds', '파이썬 시각화 (matplotlib)', `
+<h3>어떤 그래프를 쓸까</h3>
+<pre class="out">항목 비교         막대 bar / barh
+시간 흐름         선 plot
+두 숫자의 관계    산점도 scatter
+값의 분포         히스토그램 hist, 상자그림 boxplot
+전체 중 비율      원 pie (조각이 많으면 막대가 나아요)
+표 전체 훑기      히트맵 imshow</pre>
+<h3>문법</h3>
+<pre class="out">import matplotlib.pyplot as plt
+plt.bar(x, y); plt.barh(x, y); plt.plot(x, y, marker="o", label="올해")
+plt.scatter(x, y); plt.hist(v, bins=[50,60,70]); plt.pie(v, labels=names, autopct="%.0f%%")
+plt.boxplot([a, b], tick_labels=["A","B"])
+plt.title("제목"); plt.xlabel("x"); plt.ylabel("y"); plt.legend()
+plt.bar(x, b, bottom=a)                       # 누적
+fig, ax = plt.subplots(1, 2); ax[0].bar(x, y); ax[0].set_title("왼쪽")
+df.groupby("c")["v"].sum().plot(kind="bar")   # pandas 로 바로</pre>
+`),
+  n('r-viz', 'r', 'R 시각화 (ggplot2·기본 그래프)', `
+<h3>ggplot2</h3>
+<pre class="out">p &lt;- ggplot(df, aes(x = a, y = b)) + geom_col()     # 값 그대로
+geom_bar()  개수 세기   geom_line()  geom_point()  geom_histogram(breaks=)
+geom_boxplot()   geom_smooth(method = "lm", se = FALSE)
+aes(color = g) / aes(fill = g)     geom_col(position = "dodge")
+reorder(x, -y)      coord_flip()     facet_wrap(~ g)
+labs(title = "", x = "", y = "")</pre>
+<h3>기본 그래프</h3>
+<pre class="out">barplot(x)   hist(x, breaks=)   plot(x, y, type="l")
+pie(x, labels=)     boxplot(값 ~ 그룹, data = df)     main= xlab= ylab=</pre>
+`),
   n('ds-pandas-clean', 'ds', 'pandas 데이터 정제·텍스트 정제', `
 <h3>순서 잡기: 데이터 정제 한눈에</h3>
 <pre class="out"># 1) 살펴보기   df.shape, df.head(), df.dtypes, df.isna().sum()
@@ -1541,6 +1642,32 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "pandas 합치기 ① merge 기본": ["ds-merge"],
+  "pandas 합치기 ② 조인 종류와 함정": ["ds-merge"],
+  "pandas 피벗·기간 집계": ["ds-merge"],
+  "pandas 합치기 ③ 매출 분석 프로젝트": ["ds-merge"],
+  "R 합치기 ① join 기본": ["r-join"],
+  "R 합치기 ② 조인 종류와 함정": ["r-join"],
+  "R 피벗·기간 집계": ["r-join"],
+  "R 합치기 ③ 매출 분석 프로젝트": ["r-join"],
+  "텍스트 분석 ① 단어 세기": ["ds-text"],
+  "텍스트 분석 ② 키워드·감성": ["ds-text"],
+  "텍스트 분석 ③ 후기 리포트 프로젝트": ["ds-text"],
+  "R 텍스트 분석 ① 단어 세기": ["r-text"],
+  "R 텍스트 분석 ② 키워드·감성": ["r-text"],
+  "R 텍스트 분석 ③ 후기 리포트 프로젝트": ["r-text"],
+  "R 파일 불러오기·저장": ["r-text"],
+  "R apply 계열 함수": ["r-text"],
+  "파일 불러오기·저장 (pandas)": ["ds-io-apply"],
+  "pandas apply·lambda": ["ds-io-apply"],
+  "시각화 ① 첫 그래프 (matplotlib)": ["ds-viz"],
+  "시각화 ② 여러 가지 그래프": ["ds-viz"],
+  "시각화 ③ pandas로 그리기·여러 칸": ["ds-viz"],
+  "시각화 ④ 매출 대시보드 프로젝트": ["ds-viz"],
+  "R 시각화 ① ggplot2 첫 그래프": ["r-viz"],
+  "R 시각화 ② 여러 가지 geom": ["r-viz"],
+  "R 시각화 ③ 기본 그래프 (base R)": ["r-viz"],
+  "R 시각화 ④ 대시보드 프로젝트": ["r-viz"],
   "기초 조회": ["sql-basics"],
   "집계": ["sql-basics","sql-join-agg"],
   "조인": ["sql-join-agg"],

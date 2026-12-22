@@ -60,4 +60,5 @@ export const pyEngine = {
   runTable: (p, status) => run('table', p, status),
   runTests: (p, status) => run('tests', p, status),
   runScript: (p, status) => run('script', p, status),
+  runChart: (p, status) => run('chart', p, status),
 };

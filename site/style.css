@@ -214,3 +214,6 @@ svg.flow .fl-n.wait rect, svg.flow .fl-n.wait path { stroke: #e8590c; stroke-wid
 svg.flow .fl-n.pick rect, svg.flow .fl-n.pick path { stroke-width: 3; }
 .flowbox .fl-scroll { max-height: 70vh; }
 .tr-setup { margin: .6rem 0; padding: .5rem .7rem; border: 1px dashed var(--line); border-radius: 10px; }
+
+/* 그래프 문제 */
+img.chart { display: block; max-width: 100%; height: auto; border: 1px solid #8884; border-radius: 8px; background: #fff; margin: .4rem 0; }

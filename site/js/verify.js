@@ -1,5 +1,6 @@
 // 문제 원본(problems_src)을 실제 엔진으로 실행해 검증하고, 배포용 문제 파일을 만든다.
 import { compareTables, sameValue, normOut, checkCode } from './compare.js';
+import { compareCharts } from './chart.js';
 import { sqlEngine } from './engines/sql.js';
 import { pyEngine } from './engines/py.js';
 import { rEngine } from './engines/r.js';
@@ -27,6 +28,20 @@ async function verifyOne(p) {
   delete pub.cross;
   delete pub.verify;
 
+
+  if (p.chart) {
+    const r = await eng.runChart({ ...base, code: p.solution });
+    if (!r.ok) return { pub, errors: ['정답 코드 오류: ' + r.error] };
+    const has = r.chart.some(a => ['bars', 'lines', 'points', 'pie'].some(k => a[k]?.length));
+    if (!has) problems.push('정답 그래프에 데이터가 없어요');
+    if (!r.png) problems.push('정답 그래프 그림이 없어요');
+    for (const k of p.check || []) if (k !== 'legend' && !r.chart[0][k]) problems.push('check 항목이 비어 있어요: ' + k);
+    const self = compareCharts(r.chart, r.chart, p.check || []);
+    if (!self.ok) problems.push('자기 비교 실패: ' + self.msg);
+    pub.expected = { png: r.png, spec: r.chart };
+    delete pub.noCross;
+    return { pub, errors: problems };
+  }
 
   if (p.quiz) {
     // OX·객관식: 정답 번호는 문제의 코드를 실제로 실행해서 정한다 (직접 적은 정답을 믿지 않는다)
@@ -114,7 +129,7 @@ async function verifyOne(p) {
   else {
     const ce = ENGINES[p.cross.lang];
     await ce.ensure();
-    const cr = await ce.runTable({ ...base, datasets: await datasetsOf({ datasets: p.cross.datasets || p.datasets }), code: p.cross.code });
+    const cr = await ce.runTable({ ...base, datasets: await datasetsOf({ datasets: p.cross.datasets || p.datasets }), packages: p.cross.packages || (ce === eng ? base.packages : []), code: p.cross.code });
     if (!cr.ok) problems.push('교차검증 코드 오류: ' + cr.error);
     else {
       const c = compareTables(cr.table, res.table, !!p.ordered);

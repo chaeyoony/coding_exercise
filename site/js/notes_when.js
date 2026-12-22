@@ -771,6 +771,27 @@ export const WHEN = {
       ['np.linalg.lstsq', '변수가 여러 개인 다중회귀 계수'],
     ],
   },
+  'ds-merge': {
+    "합치기·집계": [["merge(how=\"left\")", "코드·번호만 있는 표에 이름·가격을 붙일 때"], ["drop_duplicates 후 merge", "키가 중복돼 행이 불어나는 걸 막을 때"], ["pivot_table / crosstab", "행×열 요약표가 필요할 때 (엑셀 피벗)"]],
+  },
+  'r-join': {
+    "합치기·집계": [["left_join", "다른 표의 정보를 붙일 때"], ["anti_join", "짝이 없는 행(미주문 고객 등)을 찾을 때"], ["pivot_wider / pivot_longer", "보고용 넓은 표 ↔ 분석용 긴 표"]],
+  },
+  'ds-text': {
+    "텍스트 분석": [["split + explode", "후기에서 자주 나오는 말을 셀 때"], ["str.contains", "특정 주제를 언급한 글을 고를 때"], ["감성 사전", "긍정·부정을 대략 나눠 보고 평점과 비교할 때"]],
+  },
+  'r-text': {
+    "텍스트·파일": [["strsplit", "문장을 단어로 나눌 때"], ["grepl / case_when", "키워드로 주제를 분류할 때"], ["read.csv 옵션", "파일이 깨지거나 자료형이 이상하게 읽힐 때"]],
+  },
+  'ds-io-apply': {
+    "파일·apply": [["dtype={\"code\": str}", "사번·우편번호의 앞 0을 지킬 때"], ["na_values", "\"-\", \"없음\" 같은 표시를 빈 값으로"], ["apply(axis=1)", "한 행의 여러 열을 보고 규칙을 정할 때"]],
+  },
+  'ds-viz': {
+    "그래프 고르기": [["bar", "항목끼리 크기 비교"], ["plot", "시간에 따른 변화"], ["hist / boxplot", "값이 어디에 몰려 있는지, 그룹별 분포 비교"], ["scatter", "두 값이 같이 움직이는지"]],
+  },
+  'r-viz': {
+    "그래프 고르기": [["geom_col / geom_bar", "항목 비교 (값 그대로 / 개수)"], ["geom_line", "시간에 따른 변화"], ["geom_histogram / boxplot", "분포 확인"], ["facet_wrap", "그룹별로 같은 그래프를 나란히"]],
+  },
   'ds-pandas-clean': {
     '살펴보기·고르기': [
       ['shape / head / dtypes', '데이터를 받자마자 크기·모양·자료형 확인'],

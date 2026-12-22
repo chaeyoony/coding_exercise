@@ -28,6 +28,25 @@ async function writeData(datasets) {
 
 const rq = s => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 
+// 그래프를 그리면서 동시에 화면 그림(PNG)을 받아 온다. 채점에 쓰는 데이터는 R 쪽에서 JSON 으로 돌려준다.
+async function runChartR() {
+  const shelter = await new webR.Shelter();
+  try {
+    const cap = await shelter.captureR('.run_chart("/tmp/data", "/tmp/user.R")', { captureGraphics: { width: 560, height: 400 } });
+    const res = JSON.parse((await cap.result.toArray())[0]);
+    const img = cap.images[cap.images.length - 1];
+    if (!res.error && img) {
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0);
+      res.png = cv.toDataURL('image/png').split(',')[1];
+    }
+    return res;
+  } finally { shelter.purge(); }
+}
+
 async function run(kind, p, status) {
   try {
     if (!webR) ready = init(status);
@@ -46,11 +65,13 @@ async function run(kind, p, status) {
       if (kind === 'script') {
         await webR.FS.writeFile('/tmp/user.R', enc.encode((p.prelude ? p.prelude + '\n' : '') + p.code));
         call = `.run_script("/tmp/data", "/tmp/user.R")`;
-      } else if (kind === 'table') call = `.run_table("/tmp/data", "/tmp/user.R")`;
+      } else if (kind === 'chart') call = '';
+      else if (kind === 'table') call = `.run_table("/tmp/data", "/tmp/user.R")`;
       else {
         await webR.FS.writeFile('/tmp/calls.txt', enc.encode(p.calls.join('\n')));
         call = `.run_tests("/tmp/data", "/tmp/user.R", "/tmp/calls.txt")`;
       }
+      if (kind === 'chart') return runChartR();
       return JSON.parse(await webR.evalRString(call));
     })();
     const timer = new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), TIMEOUT));
@@ -73,4 +94,5 @@ export const rEngine = {
   runTable: (p, status) => run('table', p, status),
   runTests: (p, status) => run('tests', p, status),
   runScript: (p, status) => run('script', p, status),
+  runChart: (p, status) => run('chart', p, status),
 };

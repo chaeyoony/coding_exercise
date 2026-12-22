@@ -4,6 +4,7 @@ import { connect, disconnect, syncNow, isConnected, getState, onStatus, startSyn
 import { NOTES, notesFor } from './notes.js';
 import { compareTables, sameValue, normOut, checkCode } from './compare.js';
 import { parseCsv, inferTypes } from './csv.js';
+import { compareCharts } from './chart.js';
 
 const $app = document.getElementById('app');
 const $nav = document.getElementById('nav');
@@ -297,7 +298,11 @@ async function datasetPanel(p) {
   return `<h2>데이터</h2>${parts.join('')}`;
 }
 
+const chartImg = (png, alt) => `<img class="chart" alt="${esc(alt)}" src="data:image/png;base64,${png}">`;
+
 function expectedPanel(p) {
+  if (p.chart) return `<h2>목표 그래프</h2>${chartImg(p.expected.png, '목표 그래프')}
+    <div class="muted" style="font-size:.85rem">색·크기는 달라도 괜찮아요. 그래프에 담긴 데이터${(p.check || []).length ? '와 ' + p.check.map(k => ({ title: '제목', xlabel: 'x축 이름', ylabel: 'y축 이름', legend: '범례' }[k])).join('·') : ''}를 비교해요.</div>`;
   if (p.tests || p.predict || !p.expected || !p.expected.rows) return '';
   return `<details><summary>예상 결과 보기 (${p.expected.rows.length}행)</summary>
     ${tableHtml(p.expected, 10)}
@@ -762,6 +767,17 @@ async function judge(p, eng, code, submit, $res, setStatus) {
       : `예제 ${tests.length}개 중 ${pass}개 통과 (제출하면 숨겨진 테스트까지 확인해요)`;
     const alt = submit && !all ? `<div class="muted" style="margin-top:.4rem">풀이 방식은 자유예요. 함수가 <b>돌려주는 값</b>이 같으면 정답이에요.</div>` : '';
     $res.innerHTML = `<div class="status ${all ? 'ok' : 'bad'}">${head}</div>${alt}<ul class="tests">${items}</ul>${out}`;
+    return;
+  }
+
+  if (p.chart) {
+    const r = await eng.runChart(base, setStatus);
+    const printed = r.stdout ? `<div class="out">${esc(r.stdout)}</div>` : '';
+    if (!r.ok) { $res.innerHTML = `<div class="status bad">오류가 났어요\n${esc(r.error)}</div>${printed}`; return; }
+    const c = compareCharts(r.chart, p.expected.spec, p.check || []);
+    if (submit && c.ok) store.markSolved(p.id);
+    const title = c.ok ? (submit ? '🎉 통과! 목표 그래프와 같아요.' : '목표 그래프와 같아요. 제출해 보세요!') : (submit ? '틀렸어요: ' : '아직 달라요: ') + c.msg;
+    $res.innerHTML = `<div class="status ${c.ok ? 'ok' : 'bad'}">${esc(title)}</div><h2>내 그래프</h2>${r.png ? chartImg(r.png, '내가 그린 그래프') : ''}${printed}`;
     return;
   }
 

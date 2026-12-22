@@ -1,3 +1,5 @@
+import os
+os.environ["MPLBACKEND"] = "Agg"  # 화면 없이 그리는 방식 (따라가기에서도 필요)
 import io, json, math, sys, traceback, contextlib
 
 _ns = {}
@@ -155,3 +157,113 @@ def run_script(code, prelude, csvs_json="{}"):
         except BaseException as e:  # noqa
             err = _fmt_exc(e)
     return json.dumps({"ok": err is None, "error": err, "stdout": out.getvalue()}, allow_nan=False)
+
+
+# ---------- 차트 채점: 그려진 그래프에서 '데이터'를 읽어 낸다 ----------
+def _num(v):
+    """좌표값 하나를 비교하기 좋은 값으로."""
+    if hasattr(v, "item"):
+        v = v.item()
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, (int, float)):
+        return None if (math.isnan(v) or math.isinf(v)) else round(float(v), 3)
+    return str(v)
+
+
+def _axis_labels(axis):
+    return [(float(t), lab.get_text()) for t, lab in zip(axis.get_ticklocs(), axis.get_ticklabels())]
+
+
+def _cat(pos, ticks):
+    """막대 위치가 눈금 글자(범주 이름)에 해당하면 그 이름을, 아니면 숫자를 돌려준다."""
+    for t, s in ticks:
+        if s and abs(t - pos) < 1e-6:
+            try:
+                float(s.replace("\u2212", "-").replace(",", ""))
+                break
+            except ValueError:
+                return s
+    return _num(pos)
+
+
+def _chart_spec():
+    import matplotlib.pyplot as plt
+    from matplotlib.container import BarContainer
+    from matplotlib.collections import PathCollection
+    from matplotlib.patches import Wedge
+    axes = []
+    for num in plt.get_fignums():
+        fig = plt.figure(num)
+        fig.canvas.draw()
+        for ax in fig.axes:
+            a = {"title": ax.get_title(), "xlabel": ax.get_xlabel(), "ylabel": ax.get_ylabel(),
+                 "bars": [], "lines": [], "points": [], "pie": [], "legend": []}
+            xt, yt = _axis_labels(ax.xaxis), _axis_labels(ax.yaxis)
+            for c in ax.containers:
+                if not isinstance(c, BarContainer):
+                    continue
+                horiz = getattr(c, "orientation", "vertical") == "horizontal"
+                for r in c.patches:
+                    if horiz:
+                        a["bars"].append([_cat(r.get_y() + r.get_height() / 2, yt), _num(r.get_width()), _num(r.get_x())])
+                    else:
+                        a["bars"].append([_cat(r.get_x() + r.get_width() / 2, xt), _num(r.get_height()), _num(r.get_y())])
+                if horiz:
+                    a["horizontal"] = True
+            wedges = [p for p in ax.patches if isinstance(p, Wedge)]
+            if wedges:
+                labels = [t.get_text() for t in ax.texts]
+                for i, w in enumerate(wedges):
+                    a["pie"].append(_num((w.theta2 - w.theta1) / 360))
+                a["pielabels"] = [s for s in labels if not s.strip().endswith("%")]
+            for ln in ax.lines:
+                xs = [_cat(v, xt) if isinstance(v, (int, float)) else _num(v) for v in ln.get_xdata(orig=True)]
+                ys = [_num(v) for v in ln.get_ydata(orig=True)]
+                if xs:
+                    a["lines"].append({"x": xs, "y": ys})
+            for col in ax.collections:
+                if isinstance(col, PathCollection):
+                    a["points"] += [[_num(x), _num(y)] for x, y in col.get_offsets().tolist()]
+            for im in ax.images:   # 히트맵: 한 줄씩 값 비교
+                for i, row in enumerate(im.get_array().tolist()):
+                    a["bars"].append([_cat(i, yt)] + [_num(v) for v in row])
+            leg = ax.get_legend()
+            if leg:
+                a["legend"] = [t.get_text() for t in leg.get_texts()]
+            axes.append(a)
+    return axes
+
+
+def run_chart(code, csvs_json):
+    import os, base64, warnings
+    os.environ["MPLBACKEND"] = "Agg"
+    warnings.filterwarnings("ignore")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+    plt.close("all")
+    matplotlib.rcdefaults()
+    if os.path.exists("/tmp/NanumGothic.ttf"):
+        font_manager.fontManager.addfont("/tmp/NanumGothic.ttf")
+        matplotlib.rcParams["font.family"] = "NanumGothic"
+    matplotlib.rcParams["axes.unicode_minus"] = False
+    _reset(json.loads(csvs_json))
+    stdout, err = _exec_user(code)
+    if err:
+        return json.dumps({"ok": False, "error": err, "stdout": stdout})
+    if not plt.get_fignums():
+        return json.dumps({"ok": False, "error": "그래프가 그려지지 않았어요. plt.bar(...), plt.plot(...) 같은 그리기 함수를 불러 주세요.", "stdout": stdout})
+    try:
+        spec = _chart_spec()
+        fig = plt.gcf()
+        fig.tight_layout()
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=80)
+        png = base64.b64encode(buf.getvalue()).decode()
+    except Exception as e:  # noqa
+        return json.dumps({"ok": False, "error": "그래프를 읽지 못했어요: " + str(e), "stdout": stdout})
+    finally:
+        plt.close("all")
+    return json.dumps({"ok": True, "chart": spec, "png": png, "stdout": stdout}, allow_nan=False)

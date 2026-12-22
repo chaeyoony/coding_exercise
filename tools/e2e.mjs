@@ -209,6 +209,18 @@ await page.screenshot({ path: shotDir + '/ipad.png', fullPage: true });
 await page.goto(base + 't/ds');
 await page.screenshot({ path: shotDir + '/track.png', fullPage: true });
 
+// 그래프 문제: 정답은 통과, 틀린 그래프는 이유를 알려 준다
+for (const [id, wrong] of [['ds-962', "import matplotlib.pyplot as plt\nplt.bar(['사과','바나나','포도','귤'], [12,7,9,15])"], ['r-1062', 'library(ggplot2)\ndf <- data.frame(fruit=c("사과","바나나","포도","귤"), count=c(12,7,9,1))\np <- ggplot(df, aes(fruit, count)) + geom_col()']]) {
+  const good = await attempt(id, sol(id), '#submit');
+  check(`${id} 그래프 정답 → 통과, 내 그래프가 보임`, good.includes('통과') && (await page.locator('#result img.chart').count()) === 1, good.slice(0, 200));
+  const bad = await attempt(id, wrong, '#submit');
+  check(`${id} 틀린 그래프 → 이유 안내`, bad.includes('틀렸어요'), bad.slice(0, 200));
+  check(`${id} 목표 그래프가 보임`, (await page.locator('img.chart[alt="목표 그래프"]').count()) === 1);
+}
+{
+  const t = await attempt('r-1073', sol('r-1073'), '#submit');
+  check('R 기본 그래프(barplot) 정답 → 통과', t.includes('통과'), t.slice(0, 200));
+}
 await browser.close(); srv.kill();
 console.log(fail ? `\n실패 ${fail}건` : '\n화면 테스트 모두 통과');
 process.exit(fail ? 1 : 0);
