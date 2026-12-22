@@ -755,6 +755,22 @@ export const WHEN = {
       ['file.exists', '파일이 없을 때 안전하게 처리하려고'],
     ],
   },
+  'ds-stats-project': {
+    '기술통계·신뢰구간': [
+      ['np.std(ddof=1)', '표본 표준편차 (모집단용 기본값과 달라요)'],
+      ['stats.t.interval', '평균의 신뢰구간 (표본이 작거나 모분산을 모를 때)'],
+    ],
+    '두 집단·세 집단 비교': [
+      ['stats.ttest_ind(equal_var=False)', '두 집단 평균이 다른지 (남/여, 음주/비음주)'],
+      ['stats.f_oneway', '세 집단 이상 평균 비교 (연령대별 혈압)'],
+      ['Cohen의 d', 'p값이 작아도 차이가 "얼마나 큰지"는 따로 봐야 할 때'],
+    ],
+    '상관·회귀': [
+      ['stats.pearsonr', '두 숫자 변수가 함께 움직이는지, p값으로 우연인지'],
+      ['stats.linregress', '한 변수로 다른 변수 예측 (기울기·R²)'],
+      ['np.linalg.lstsq', '변수가 여러 개인 다중회귀 계수'],
+    ],
+  },
   'ds-pandas-clean': {
     '살펴보기·고르기': [
       ['shape / head / dtypes', '데이터를 받자마자 크기·모양·자료형 확인'],

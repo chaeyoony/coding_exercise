@@ -1223,6 +1223,43 @@ write.csv(df, "f.csv", row.names = FALSE); read.csv("f.csv")
 read.csv(text = "name,score\na,80")                     # 글자를 CSV처럼 읽기
 suppressWarnings(as.numeric("x"))                       # 숫자 변환 실패는 NA</pre>
 `),
+  n('ds-stats-project', 'ds', '파이썬 통계 분석 흐름 (scipy)', `
+<h3>분석 흐름 (질문 → 정제 → 검정 → 해석)</h3>
+<pre class="out"># 1) 질문 정하기      예) 음주 여부에 따라 간 수치가 다를까?
+# 2) 정제             결측·이상치 처리, 범주 이름표, 파생 열(BMI)
+# 3) 기술통계         평균·표준편차·신뢰구간
+# 4) 검정·모형        t-검정 / ANOVA / 상관 / 회귀
+# 5) 해석             p값·효과 크기·R², 그리고 "상관 ≠ 인과"</pre>
+<h3>기술통계·신뢰구간</h3>
+<pre class="out">np.std(x, ddof=1)        # 표본 표준편차 (기본 ddof=0 은 모집단용!)
+s.std()                  # 판다스는 기본이 n-1
+se = np.std(x, ddof=1) / np.sqrt(len(x))     # 표준오차 (= stats.sem(x))
+stats.t.ppf(0.975, n - 1)                    # 95% t 임계값
+stats.t.interval(0.95, n - 1, loc=x.mean(), scale=stats.sem(x))   # 평균의 95% 신뢰구간</pre>
+<h3>두 집단·세 집단 비교</h3>
+<pre class="out">r = stats.ttest_ind(a, b)                    # Student (분산 같다고 봄)
+r = stats.ttest_ind(a, b, equal_var=False)   # Welch (분산 달라도 OK) ← 보통 이걸로
+r.statistic, r.pvalue, r.df, r.confidence_interval(0.95)
+stats.ttest_1samp(x, 기준값)                  # 한 집단 vs 기준값
+stats.f_oneway(g1, g2, g3).pvalue            # 일원 분산분석(ANOVA)
+stats.tukey_hsd(g1, g2, g3)                  # 사후검정
+# p &lt; 0.05 → "우연이라고 보기 어렵다". 효과 크기(Cohen d)도 같이 보기</pre>
+<h3>상관·회귀</h3>
+<pre class="out">stats.pearsonr(x, y).statistic, .pvalue      # 상관계수와 p값
+df["a"].corr(df["b"]); df[cols].corr()       # 판다스 상관(행렬)
+r = stats.linregress(x, y)                   # 단순회귀
+r.slope, r.intercept, r.rvalue ** 2, r.pvalue
+X = np.column_stack([np.ones(n), x1, x2])    # 다중회귀: 1로 된 열(절편) + 설명변수
+b = np.linalg.lstsq(X, y, rcond=None)[0]     # 계수
+e = y - X @ b                                # 잔차 (@ = 행렬곱)
+# 범주는 더미변수: (df["gender"] == "Male").astype(float)</pre>
+<h3>결과를 읽는 법</h3>
+<pre class="out">p &lt; 0.05            우연일 가능성이 낮다 (정확히 0.05 는 유의하지 않음)
+신뢰구간에 0 포함   두 집단 차이가 없다고 볼 수 있다
+r (-1~1)             0.7 이상 강함, 0.4 이상 중간, 0.1 이상 약함
+R²                   모형이 변동을 몇 % 설명하는가 (변수 추가하면 항상 커지니 수정 R²도 보기)
+Cook 거리            큰 값 = 회귀선을 흔드는 영향점</pre>
+`),
   n('ds-pandas-clean', 'ds', 'pandas 데이터 정제·텍스트 정제', `
 <h3>순서 잡기: 데이터 정제 한눈에</h3>
 <pre class="out"># 1) 살펴보기   df.shape, df.head(), df.dtypes, df.isna().sum()
@@ -1603,6 +1640,13 @@ export const CATEGORY_NOTES = {
   "데이터 분석": ["ds-pandas"],
   "데이터 정제": ["ds-pandas"],
   "통계": ["ds-stats-py","ds-numpy"],
+  "파이썬 통계 ① 데이터 준비": ["ds-stats-project","ds-stats-py","ds-pandas"],
+  "파이썬 통계 ② 기술통계·신뢰구간": ["ds-stats-project","ds-stats-py","ds-pandas"],
+  "파이썬 통계 ③ 두 집단 비교 (t-검정)": ["ds-stats-project","ds-stats-py","ds-pandas"],
+  "파이썬 통계 ④ 세 집단 비교 (ANOVA)": ["ds-stats-project","ds-stats-py","ds-pandas"],
+  "파이썬 통계 ⑤ 상관분석": ["ds-stats-project","ds-stats-py","ds-pandas"],
+  "파이썬 통계 ⑥ 회귀분석": ["ds-stats-project","ds-stats-py","ds-pandas"],
+  "파이썬 통계 프로젝트 ① 업소 분석 (과제2 따라 하기)": ["ds-stats-project","ds-stats-py","ds-pandas"],
   "머신러닝": ["ds-ml","ds-numpy"],
   "딥러닝": ["ds-dl","ds-numpy"],
   "ML ① 머신러닝 기본기": ["ds-ml","ds-numpy"],
