@@ -49,6 +49,11 @@ button:disabled { opacity: .55; cursor: wait; }
 .desc code, .panel code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-family: var(--mono); font-size: .92em; }
 .desc pre { background: var(--code-bg); padding: 10px 12px; border-radius: 8px; overflow: auto; font-family: var(--mono); font-size: .9rem; }
 .badge { display: inline-block; font-size: .8rem; padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+/* 줄 번호: 글꼴·줄 간격·위 여백이 textarea.code 와 같아야 줄이 맞는다 */
+.editor { display: flex; align-items: stretch; width: 100%; }
+.editor .gutter { flex: none; position: relative; overflow: hidden; width: calc(var(--digits, 2) * 1ch + 16px); font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-right: 0; border-radius: 10px 0 0 10px; }
+.editor .gutter pre { position: absolute; top: 0; right: 6px; margin: 0; padding-top: 12px; font: 12px/22.5px var(--mono); text-align: right; color: var(--text); opacity: .45; user-select: none; -webkit-user-select: none; }
+.editor textarea.code { flex: 1; min-width: 0; border-radius: 0 10px 10px 0; line-height: 22.5px; padding-left: 8px; }
 textarea.code { width: 100%; min-height: 280px; resize: vertical; font: 15px/1.5 var(--mono); background: var(--code-bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 12px; tab-size: 4; white-space: pre; overflow: auto; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 .status { padding: 10px 12px; border-radius: 10px; margin-top: 10px; white-space: pre-wrap; }

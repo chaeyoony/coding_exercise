@@ -233,6 +233,18 @@ await page.click('[data-mode="cat"]');
 await page.waitForSelector('.stage');
 check('데이터사이언스: 1~11단계 제목이 순서대로 보임', (await page.locator('.stage h2').allInnerTexts()).map(x => parseInt(x)).join() === '1,2,3,4,5,6,7,8,9,10,11');
 check('데이터사이언스: 첫 단원이 NumPy ①', (await page.locator('details.cat summary').first().innerText()).includes('NumPy ①'));
+// 줄 번호: 코드 줄 수와 같고, 스크롤해도 따라온다
+{
+  await page.goto(base + 'p/py-011');
+  await page.waitForSelector('.editor .gutter pre');
+  await page.fill('#code', Array.from({ length: 40 }, (_, i) => `x${i} = ${i}`).join('\n'));
+  const nums = (await page.locator('.editor .gutter pre').textContent()).split('\n');
+  check('줄 번호가 코드 줄 수만큼 보임', nums.length === 40 && nums.at(-1) === '40', String(nums.length));
+  await page.evaluate(() => { const t = document.getElementById('code'); t.scrollTop = 200; t.dispatchEvent(new Event('scroll')); });
+  check('줄 번호가 스크롤을 따라감', /translateY\(-200px\)/.test(await page.locator('.editor .gutter pre').getAttribute('style')));
+  await page.click('#reset');
+  check('처음 코드로 되돌리면 줄 번호도 갱신', (await page.locator('.editor .gutter pre').textContent()).split('\n').length === (await page.inputValue('#code')).split('\n').length);
+}
 await queueDone;
 await browser.close(); srv.kill();
 console.log(fail ? `\n실패 ${fail}건` : '\n화면 테스트 모두 통과');

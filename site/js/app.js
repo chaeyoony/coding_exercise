@@ -5,6 +5,7 @@ import { NOTES, notesFor } from './notes.js';
 import { compareTables, sameValue, normOut, checkCode } from './compare.js';
 import { parseCsv, inferTypes } from './csv.js';
 import { compareCharts } from './chart.js';
+import { addLineNumbers } from './linenum.js';
 
 const $app = document.getElementById('app');
 const $nav = document.getElementById('nav');
@@ -420,6 +421,7 @@ async function renderProblem(id) {
   const $res = document.getElementById('result');
   wireFlow(p, $code);
   $code.value = p.predict ? (store.getCode(id) ?? '') : initial;
+  const renumber = p.predict ? () => {} : addLineNumbers($code);   // 출력 예측 칸은 코드가 아니라 번호를 안 붙인다
   if (p.predict) {
     $code.placeholder = '예상 출력을 그대로 적어 보세요 (여러 줄이면 줄을 바꿔서)';
     $code.style.minHeight = '140px';
@@ -484,7 +486,7 @@ async function renderProblem(id) {
   $code.addEventListener('blur', () => { shiftDown = false; });
   document.getElementById('run').onclick = () => go(false);
   document.getElementById('submit').onclick = () => go(true);
-  document.getElementById('reset').onclick = () => { if (confirm('작성한 코드를 지우고 처음 코드로 되돌릴까요?')) { $code.value = p.starter; store.setCode(id, p.starter); } };
+  document.getElementById('reset').onclick = () => { if (confirm('작성한 코드를 지우고 처음 코드로 되돌릴까요?')) { $code.value = p.starter; renumber(); store.setCode(id, p.starter); } };
   document.getElementById('sol').onclick = () => {
     if (!confirm('정답을 보면 스스로 풀 기회가 줄어요. 그래도 볼까요?')) return;
     document.getElementById('solbox').innerHTML = p.predict
@@ -593,8 +595,9 @@ async function renderQuiz(p) {
   const $code = document.getElementById('code');
   if ($code) {
     $code.value = p.code;
+    const renumber = addLineNumbers($code);
     $code.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); $code.setRangeText('    ', $code.selectionStart, $code.selectionEnd, 'end'); } });
-    document.getElementById('reset').onclick = () => { $code.value = p.code; };
+    document.getElementById('reset').onclick = () => { $code.value = p.code; renumber(); };
     const runBtn = document.getElementById('run');
     runBtn.onclick = async () => {
       const out = document.getElementById('runres');
