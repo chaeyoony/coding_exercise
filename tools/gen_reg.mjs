@@ -1,4 +1,4 @@
-// 회귀분석 연습 데이터. 규칙과 고정 난수로 만든 가상 자료다. (anscombe, attitude 는 R 기본 내장 datasets 에서 가져온 것이라 여기서 만들지 않는다)
+// 회귀분석 연습 데이터. 규칙과 고정 난수로 만든 가상 자료다. (anscombe, attitude, longley 는 R 기본 내장 datasets 에서 가져온 것이라 여기서 만들지 않는다)
 import fs from 'node:fs';
 const w = (name, head, rows) => fs.writeFileSync(`site/datasets/${name}.csv`, [head, ...rows].map(r => r.join(',')).join('\n') + '\n');
 let s = 777001;
@@ -26,3 +26,5 @@ w('reg_house', ['price', 'area', 'rooms', 'floor', 'age', 'dist', 'parking'], se
   const area = Math.round(40 + 90 * u()), rooms = Math.max(1, Math.round(area / 27 + 0.35 * n())), fl = 1 + Math.floor(u() * 20), age = Math.floor(u() * 31), dist = Math.round((0.2 + 4.8 * u()) * 10) / 10;
   return [Math.round(150 + 6.2 * area + 2.4 * fl - 4.5 * age - 28 * dist + 35 * n()), area, rooms, fl, age, dist, Math.floor(u() * 3)];
 }));
+// 분기별 스키용품 매출 같은 계절 자료: 1·4분기(겨울)에 매출이 높다
+w('reg_season', ['t', 'quarter', 'income', 'sales'], seq(40, i => { const qt = 1 + (i % 4), inc = Math.round((100 + 2.1 * i + 2 * n()) * 10) / 10; return [i + 1, qt, inc, Math.round((15 + 0.3 * inc + (qt === 1 || qt === 4 ? 6 : 0) + 1.3 * n()) * 10) / 10]; }));
