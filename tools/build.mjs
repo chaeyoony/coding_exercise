@@ -2,6 +2,7 @@
 // problems_src 의 문제를 브라우저(Chromium)에서 실제 엔진으로 검증하고 site/problems 를 만든다.
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -27,12 +28,18 @@ const port = server.address().port;
 
 const exe = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
-const page = await browser.newPage();
-page.on('console', m => console.log(m.text()));
-page.on('pageerror', e => console.log('PAGE ERROR', e.message));
-await page.goto(`http://127.0.0.1:${port}/site/verify.html${only ? '?only=' + only : ''}`);
-await page.waitForFunction(() => window.__done, null, { timeout: 25 * 60 * 1000, polling: 1000 });
-const results = await page.evaluate(() => window.__done);
+// 문제를 여러 탭에 골고루 나눠 동시에 검증한다 (탭마다 엔진을 따로 띄우므로 서로 영향이 없다)
+const ids = only ? only.split(',') : (await import(path.join(root, 'problems_src/index.mjs'))).default.map(p => p.id);
+const jobs = Math.min(4, os.cpus().length, Math.ceil(ids.length / 10));
+const results = (await Promise.all(Array.from({ length: jobs }, async (_, k) => {
+  const page = await browser.newPage();
+  page.on('console', m => console.log(m.text()));
+  page.on('pageerror', e => console.log('PAGE ERROR', e.message));
+  await page.goto(`http://127.0.0.1:${port}/site/verify.html?only=${ids.filter((_, i) => i % jobs === k).join(',')}`);
+  await page.waitForFunction(() => window.__done, null, { timeout: 25 * 60 * 1000, polling: 1000 });
+  return page.evaluate(() => window.__done);
+}))).flat();
+if (results.length !== ids.length) { console.log(`검증한 문제 수가 달라요: ${results.length} / ${ids.length}`); process.exit(1); }
 await browser.close();
 server.close();
 

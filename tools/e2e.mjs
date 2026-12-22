@@ -13,20 +13,25 @@ const base = 'http://127.0.0.1:8099/#/';
 let fail = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? '✓ ' : '✗ ') + name + (ok ? '' : '  ' + extra)); if (!ok) fail++; };
 
-async function attempt(id, code, btn) {
-  await page.goto(base + 'p/' + id);
-  await page.waitForSelector('#code');
-  await page.fill('#code', code);
-  await page.click(btn);
-  await page.waitForFunction(() => /status (ok|bad)/.test(document.getElementById('result').innerHTML), null, { timeout: 120000 });
-  return page.innerText('#result');
+async function attempt(id, code, btn, pg = page) {
+  await pg.goto(base + 'p/' + id);
+  await pg.waitForSelector('#code');
+  await pg.fill('#code', code);
+  await pg.click(btn);
+  await pg.waitForFunction(() => /status (ok|bad)/.test(document.getElementById('result').innerHTML), null, { timeout: 120000 });
+  return pg.innerText('#result');
 }
 const sol = id => JSON.parse(fs.readFileSync(`site/problems/${id}.json`, 'utf8')).solution;
 
-for (const id of ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647']) {
-  const txt = await attempt(id, sol(id), '#submit');
-  check(`${id} 정답 제출 → 통과`, txt.includes('통과'), txt.slice(0, 200));
-}
+const QUEUE = ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647', 'ds-1003', 'ds-1021', 'ds-1034', 'ds-1049', 'ds-1055', 'ds-1132', 'r-1116', 'r-1103'];
+const queueDone = Promise.all([0, 1, 2].map(async () => {
+  const pg = await (await browser.newContext()).newPage();
+  for (let id; (id = QUEUE.shift());) {
+    const txt = await attempt(id, sol(id), '#submit', pg);
+    check(`${id} 정답 제출 → 통과`, txt.includes('통과'), txt.slice(0, 200));
+  }
+  await pg.context().close();
+}));
 // 연습 조건(needs)은 안내만: 다른 방법으로 풀어도 출력이 맞으면 통과
 let tip = await attempt('r-504', 'cat(1:n, sep = "\\n")\n', '#submit');
 check('다른 풀이(for 안 씀)도 정답 인정 + 안내', tip.includes('통과') && tip.includes('💡'), tip.slice(0, 200));
@@ -193,6 +198,7 @@ txt = await attempt('py-130', 'print(undefined_name)\n', '#run');
 check('출력 채점: 오류 메시지 표시', txt.includes('NameError'), txt.slice(0, 300));
 
 // 진행 상황 저장 확인
+await attempt('sql-007', sol('sql-007'), '#submit');
 await page.goto(base + 't/sql');
 await page.waitForSelector('.plist');
 check('목록에 해결 표시(✓)', (await page.locator('.chk', { hasText: '✓' }).count()) >= 1);
@@ -221,6 +227,13 @@ for (const [id, wrong] of [['ds-962', "import matplotlib.pyplot as plt\nplt.bar(
   const t = await attempt('r-1073', sol('r-1073'), '#submit');
   check('R 기본 그래프(barplot) 정답 → 통과', t.includes('통과'), t.slice(0, 200));
 }
+await page.goto(base + 't/ds');
+await page.waitForSelector('[data-mode="cat"]');
+await page.click('[data-mode="cat"]');
+await page.waitForSelector('.stage');
+check('데이터사이언스: 1~11단계 제목이 순서대로 보임', (await page.locator('.stage h2').allInnerTexts()).map(x => parseInt(x)).join() === '1,2,3,4,5,6,7,8,9,10,11');
+check('데이터사이언스: 첫 단원이 NumPy ①', (await page.locator('details.cat summary').first().innerText()).includes('NumPy ①'));
+await queueDone;
 await browser.close(); srv.kill();
 console.log(fail ? `\n실패 ${fail}건` : '\n화면 테스트 모두 통과');
 process.exit(fail ? 1 : 0);

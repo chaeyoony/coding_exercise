@@ -122,7 +122,7 @@ function continueTarget(trackId, kind) {
   const find = id => (id ? INDEX.find(p => p.id === id) : null);
   let lastP = find(store.getLast(kind === 'quiz' ? `${trackId}:quiz` : trackId));
   if (!lastP && kind === 'quiz') { const legacy = find(store.getLast(trackId)); if (legacy && kindOf(legacy) === 'quiz') lastP = legacy; }
-  if (lastP && kindOf(lastP) !== kind) lastP = null;
+  if (lastP && (kindOf(lastP) !== kind || lastP.track !== trackId)) lastP = null;   // 다른 탭으로 옮긴 문제면 무시
   const last = lastP ? lastP.id : null;
   const list = orderedList(trackId, kind);
   if (!list.length) return null;
@@ -255,13 +255,20 @@ function renderTrack(id) {
       <ul class="plist">${list.map(p => row(p, true)).join('')}</ul></details>`;
     }).join('');
   } else {
+    // 단계가 있는 과정은 단계의 첫 단원 앞에 단계 제목·목표·진행률을 붙인다
+    const stageHead = {};
+    for (const s of t.stages || []) {
+      const all = INDEX.filter(p => p.track === id && s.categories.includes(p.category) && inKind(p));
+      const first = s.categories.find(c => all.some(p => p.category === c && keep(p)));
+      if (first) stageHead[first] = `<div class="stage"><h2>${esc(s.name)} <span class="muted">${all.filter(p => store.isSolved(p.id)).length} / ${all.length}</span></h2><p class="muted">${esc(s.goal)}</p></div>`;
+    }
     sections = t.categories.map(cat => {
       const all = INDEX.filter(p => p.track === id && p.category === cat && inKind(p));
       if (!all.length) return '';
       const list = all.filter(keep);
       if (!list.length) return '';
       const d = all.filter(p => store.isSolved(p.id)).length;
-      return `<details class="cat" open><summary><b>${esc(cat)}</b> <span class="muted">${d} / ${all.length}</span></summary>
+      return `${stageHead[cat] || ''}<details class="cat" open><summary><b>${esc(cat)}</b> <span class="muted">${d} / ${all.length}</span></summary>
       <ul class="plist">${list.map(p => row(p, false)).join('')}</ul></details>`;
     }).join('');
   }

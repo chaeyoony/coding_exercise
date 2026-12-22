@@ -217,3 +217,8 @@ svg.flow .fl-n.pick rect, svg.flow .fl-n.pick path { stroke-width: 3; }
 
 /* 그래프 문제 */
 img.chart { display: block; max-width: 100%; height: auto; border: 1px solid #8884; border-radius: 8px; background: #fff; margin: .4rem 0; }
+
+/* 커리큘럼 단계 제목 */
+.stage { margin: 1.8rem 0 .5rem; }
+.stage h2 { margin: 0; font-size: 1.15rem; }
+.stage p { margin: .15rem 0 0; font-size: .9rem; }

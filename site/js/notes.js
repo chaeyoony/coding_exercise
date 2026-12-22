@@ -1260,6 +1260,116 @@ r (-1~1)             0.7 이상 강함, 0.4 이상 중간, 0.1 이상 약함
 R²                   모형이 변동을 몇 % 설명하는가 (변수 추가하면 항상 커지니 수정 R²도 보기)
 Cook 거리            큰 값 = 회귀선을 흔드는 영향점</pre>
 `),
+  n('ds-sql-py', 'ds', '파이썬에서 SQL 쓰기', `
+<h3>조회와 저장</h3>
+<pre class="out">import sqlite3
+con = sqlite3.connect("회사.db")                    # 연습은 ":memory:"
+df = pd.read_sql("SELECT * FROM orders", con)
+pd.read_sql("... WHERE city = ?", con, params=(city,))   # 값은 ? 로 안전하게
+df.to_sql("summary", con, index=False, if_exists="replace")</pre>
+<h3>나눠 맡기기</h3>
+<pre class="out">SQL     거르기·조인·집계  (큰 데이터를 줄여서 가져오기)
+pandas  피벗·증감률·결측·그래프  (줄어든 표를 다듬기)
+LEFT JOIN 후 개수는 COUNT(오른쪽열)   # COUNT(*) 는 없는 것도 1</pre>
+`),
+  n('ds-external', 'ds', 'JSON·HTML·로그 읽기', `
+<h3>JSON</h3>
+<pre class="out">data = json.loads(글자)                 # 글자 → 목록/사전
+pd.json_normalize(data)                  # user.name 처럼 펼치기
+pd.json_normalize(data, record_path="items", meta=["order_id"])</pre>
+<h3>로그·날짜·HTML</h3>
+<pre class="out">re.search(r"code=(\\d+)", s).group(1)     # 괄호 안만 꺼내기
+datetime.strptime("2024-03-01", "%Y-%m-%d")   (끝 - 시작).days
+Counter(목록).most_common(3)
+soup = BeautifulSoup(html, "html.parser")
+soup.select("li.item")   el.select_one(".name").text</pre>
+`),
+  n('ds-seaborn', 'ds', 'seaborn 과 EDA 순서', `
+<h3>EDA 순서</h3>
+<pre class="out">1) 크기·결측·중복   2) 기준선 (전체 비율·평균)
+3) 하나씩 분포      4) 그룹별 비교 (인원 수도 같이!)
+5) 가설 → 통계 검정</pre>
+<h3>seaborn</h3>
+<pre class="out">sns.countplot(data=df, x="plan", order=[...])     # 개수
+sns.barplot(data=df, x="plan", y="churned", errorbar=None)   # 평균
+sns.histplot(data=df, x="v", bins=range(0, 51, 10))
+sns.boxplot(data=df, x="g", y="v")
+hue="plan"                                        # 색으로 한 번 더 나누기
+sns.heatmap(df[cols].corr().round(2), annot=True)</pre>
+`),
+  n('ds-statsmodels', 'ds', 'statsmodels 회귀와 A/B 테스트', `
+<h3>회귀</h3>
+<pre class="out">import statsmodels.formula.api as smf
+m = smf.ols("y ~ x1 + C(그룹)", data=df).fit()
+m.params  m.pvalues  m.conf_int()  m.rsquared_adj  m.aic  m.summary()
+m = smf.logit("이탈 ~ x1 + x2", data=df).fit(disp=0)
+np.exp(m.params)            # 오즈비: 1보다 크면 가능성 증가</pre>
+<h3>A/B 테스트 순서</h3>
+<pre class="out">실험 전: 필요한 인원 계산 (NormalIndPower)
+실험 후: 1) 인원 비율 점검  2) 전환율  3) 검정  4) 신뢰구간  5) 결정
+proportions_ztest([구매B, 구매A], [인원B, 인원A])
+# 유의함 != 중요함. 차이의 크기와 범위를 같이 말하기
+# 중간에 p값을 보다가 좋을 때 멈추면 안 돼요</pre>
+`),
+  n('ds-sklearn', 'ds', 'scikit-learn 실무 흐름', `
+<h3>기본형 (통째로 익히기)</h3>
+<pre class="out">X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y)
+prep = ColumnTransformer([
+    ("num", Pipeline([("fill", SimpleImputer(strategy="median")),
+                      ("scale", StandardScaler())]), 숫자열),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), 글자열)])
+model = Pipeline([("prep", prep), ("clf", LogisticRegression(max_iter=1000))])
+model.fit(X_train, y_train)
+proba = model.predict_proba(X_test)[:, 1]</pre>
+<h3>평가·튜닝</h3>
+<pre class="out">기준선         DummyClassifier 보다 나은가?
+한쪽이 드물면  정확도 말고 recall / precision / roc_auc_score(y, proba)
+비교           cross_val_score(model, X_train, y_train, cv=5, scoring="roc_auc")
+튜닝           GridSearchCV(model, {"clf__C": [0.1, 1, 10]}, cv=5)
+시험 데이터    맨 마지막에 한 번만</pre>
+`),
+  n('ds-reg', 'ds', '회귀분석 흐름 (statsmodels)', `
+<h3>회귀분석 순서</h3>
+<pre class="out">1) 그려 본다         산점도, 상관
+2) 맞춘다            계수 = "다른 변수가 같을 때" 1 늘면 y 가 얼마
+3) 믿을 만한지 본다  t, p, 신뢰구간 / 전체 F / R², 수정 R²
+4) 진단한다          잔차 그림, 지렛값, Cook 거리
+5) 고친다            휘었다 → 로그 변환      벌어진다 → 가중(WLS)
+                     시간순 닮음 → 자기상관 처리   변수끼리 닮음 → VIF, 선택
+6) 줄인다            부분 F-검정, AIC
+7) 말한다            예측값과 예측구간</pre>
+<h3>문법</h3>
+<pre class="out">import statsmodels.formula.api as smf
+m = smf.ols("y ~ x1 + C(그룹)", data=df).fit()
+m.params  m.bse  m.pvalues  m.conf_int()  m.rsquared_adj
+m.fittedvalues  m.resid            # 주의: m.ssr 은 잔차제곱합(SSE)
+m.get_prediction(new).summary_frame()   # mean_ci_ 평균, obs_ci_ 한 건
+i = m.get_influence()
+i.hat_matrix_diag  i.resid_studentized_internal  i.cooks_distance[0]
+big.compare_f_test(small)          # 부분 F
+smf.wls(식, data=df, weights=1/x**2)    smf.logit(식, data=df)</pre>
+`),
+  n('r-reg', 'r', 'R 회귀분석 흐름 (lm·glm)', `
+<h3>회귀분석 순서</h3>
+<pre class="out">1) 그려 본다         산점도, 상관
+2) 맞춘다            계수 = "다른 변수가 같을 때" 1 늘면 y 가 얼마
+3) 믿을 만한지 본다  t, p, 신뢰구간 / 전체 F / R², 수정 R²
+4) 진단한다          잔차 그림, 지렛값, Cook 거리
+5) 고친다            휘었다 → 로그 변환      벌어진다 → 가중(WLS)
+                     시간순 닮음 → 자기상관 처리   변수끼리 닮음 → VIF, 선택
+6) 줄인다            부분 F-검정, AIC
+7) 말한다            예측값과 예측구간</pre>
+<h3>문법</h3>
+<pre class="out">m &lt;- lm(y ~ x1 + 그룹, data = df);  summary(m)
+coef(m)  confint(m)  fitted(m)  resid(m)
+predict(m, new, interval = "confidence" / "prediction")
+hatvalues(m)  rstandard(m)  cooks.distance(m)
+anova(small, big)                  # 부분 F
+lm(..., weights = 1/x^2)
+step(m, direction = "backward", trace = 0)
+glm(y ~ x, data = df, family = binomial);  exp(coef(m))</pre>
+`),
   n('ds-merge', 'ds', 'pandas 합치기·피벗·기간 집계', `
 <h3>합치기 (VLOOKUP / JOIN)</h3>
 <pre class="out">a.merge(b, on="키", how="left")        # 왼쪽 행을 모두 남김
@@ -1642,6 +1752,35 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "회귀 ① 산점도와 상관": ["ds-reg"],
+  "R 회귀 ① 산점도와 상관": ["r-reg"],
+  "회귀 ② 단순회귀": ["ds-reg"],
+  "R 회귀 ② 단순회귀": ["r-reg"],
+  "회귀 ③ 다중회귀": ["ds-reg"],
+  "R 회귀 ③ 다중회귀": ["r-reg"],
+  "회귀 ④ 진단: 잔차와 영향점": ["ds-reg"],
+  "R 회귀 ④ 진단: 잔차와 영향점": ["r-reg"],
+  "회귀 ⑤ 범주형 변수": ["ds-reg"],
+  "R 회귀 ⑤ 범주형 변수": ["r-reg"],
+  "회귀 ⑥ 변수 변환": ["ds-reg"],
+  "R 회귀 ⑥ 변수 변환": ["r-reg"],
+  "회귀 ⑦ 가중최소제곱과 자기상관": ["ds-reg"],
+  "R 회귀 ⑦ 가중최소제곱과 자기상관": ["r-reg"],
+  "회귀 ⑧ 다중공선성과 변수 선택": ["ds-reg"],
+  "R 회귀 ⑧ 다중공선성과 변수 선택": ["r-reg"],
+  "회귀 ⑨ 로지스틱 회귀": ["ds-reg"],
+  "R 회귀 ⑨ 로지스틱 회귀": ["r-reg"],
+  "회귀 ⑩ 프로젝트: 집값 모형": ["ds-reg"],
+  "R 회귀 ⑩ 프로젝트: 집값 모형": ["r-reg"],
+  "파이썬에서 SQL 쓰기 (sqlite3)": ["ds-sql-py"],
+  "JSON·HTML·로그 다루기": ["ds-external"],
+  "seaborn으로 탐색하기": ["ds-seaborn"],
+  "EDA 프로젝트: 이탈 고객 들여다보기": ["ds-seaborn"],
+  "statsmodels로 회귀분석": ["ds-statsmodels"],
+  "A/B 테스트": ["ds-statsmodels"],
+  "scikit-learn 실전 ① 전처리와 파이프라인": ["ds-sklearn"],
+  "scikit-learn 실전 ② 평가와 튜닝": ["ds-sklearn"],
+  "종합 프로젝트: 고객 이탈 예측": ["ds-sklearn"],
   "pandas 합치기 ① merge 기본": ["ds-merge"],
   "pandas 합치기 ② 조인 종류와 함정": ["ds-merge"],
   "pandas 피벗·기간 집계": ["ds-merge"],
@@ -1720,15 +1859,15 @@ export const CATEGORY_NOTES = {
   "예외 처리 심화": ["py-err-lib"],
   "예외 처리 출력 예측 퀴즈": ["py-err-lib"],
   "14강 모듈과 import": ["py-module-numpy"],
-  "14강 NumPy ① 배열 만들기·속성": ["py-module-numpy"],
-  "14강 NumPy ② 인덱싱·슬라이싱·모양 바꾸기": ["py-module-numpy","py-containers"],
-  "14강 NumPy ③ 연산·집계·브로드캐스팅": ["py-module-numpy"],
-  "14강 NumPy ④ 불리언 배열·종합": ["py-module-numpy","py-containers"],
+  "NumPy ① 배열 만들기·속성": ["ds-numpy","py-module-numpy"],
+  "NumPy ② 인덱싱·슬라이싱·모양 바꾸기": ["ds-numpy","py-module-numpy","py-containers"],
+  "NumPy ③ 연산·집계·브로드캐스팅": ["ds-numpy","py-module-numpy"],
+  "NumPy ④ 불리언 배열·종합": ["ds-numpy","py-module-numpy","py-containers"],
   "14강 개념 퀴즈": ["py-module-numpy"],
   "연습문제 11강 클래스 Part 1": ["py-class"],
   "연습문제 12강 클래스 Part 2": ["py-class"],
   "연습문제 13강 파일·예외 처리": ["py-err-lib"],
-  "연습문제 14강 모듈과 NumPy": ["py-module-numpy","ds-numpy"],
+  "NumPy ⑤ 연습문제": ["ds-numpy","py-module-numpy","ds-numpy"],
   "모듈·표준 라이브러리": ["py-err-lib"],
   "파일 입출력": ["py-err-lib"],
   "dataclass·타입 힌트": ["py-err-lib","py-class"],
@@ -1764,9 +1903,9 @@ export const CATEGORY_NOTES = {
   "pandas ⑦ 날짜·시간 정제": ["ds-pandas-clean","ds-pandas"],
   "pandas ⑧ 프로젝트 ① 고객 명단 정리 (단계별)": ["ds-pandas-clean","ds-pandas"],
   "pandas ⑨ 프로젝트 ② 후기 텍스트 분석": ["ds-pandas-clean","ds-pandas"],
-  "데이터 분석": ["ds-pandas"],
-  "데이터 정제": ["ds-pandas"],
-  "통계": ["ds-stats-py","ds-numpy"],
+  "pandas 종합 연습 (분석)": ["ds-pandas"],
+  "pandas 종합 연습 (정제)": ["ds-pandas"],
+  "통계 기초 계산": ["ds-stats-py","ds-numpy"],
   "파이썬 통계 ① 데이터 준비": ["ds-stats-project","ds-stats-py","ds-pandas"],
   "파이썬 통계 ② 기술통계·신뢰구간": ["ds-stats-project","ds-stats-py","ds-pandas"],
   "파이썬 통계 ③ 두 집단 비교 (t-검정)": ["ds-stats-project","ds-stats-py","ds-pandas"],
@@ -1774,8 +1913,8 @@ export const CATEGORY_NOTES = {
   "파이썬 통계 ⑤ 상관분석": ["ds-stats-project","ds-stats-py","ds-pandas"],
   "파이썬 통계 ⑥ 회귀분석": ["ds-stats-project","ds-stats-py","ds-pandas"],
   "파이썬 통계 프로젝트 ① 업소 분석 (과제2 따라 하기)": ["ds-stats-project","ds-stats-py","ds-pandas"],
-  "머신러닝": ["ds-ml","ds-numpy"],
-  "딥러닝": ["ds-dl","ds-numpy"],
+  "머신러닝 종합 연습": ["ds-ml","ds-numpy"],
+  "딥러닝 기초 계산": ["ds-dl","ds-numpy"],
   "ML ① 머신러닝 기본기": ["ds-ml","ds-numpy"],
   "ML ② 기본 지도 학습 알고리즘": ["ds-ml","ds-numpy"],
   "ML ③ 모델 평가와 튜닝": ["ds-ml","ds-numpy"],

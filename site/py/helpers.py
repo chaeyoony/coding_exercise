@@ -187,6 +187,15 @@ def _cat(pos, ticks):
     return _num(pos)
 
 
+def np_rows(mesh):
+    """QuadMesh(히트맵)의 값을 행별 목록으로."""
+    arr = mesh.get_array()
+    if arr.ndim == 1:
+        h, w = mesh.get_coordinates().shape[:2]
+        arr = arr.reshape(h - 1, w - 1)
+    return arr.tolist()
+
+
 def _chart_spec():
     import matplotlib.pyplot as plt
     from matplotlib.container import BarContainer
@@ -225,6 +234,10 @@ def _chart_spec():
             for col in ax.collections:
                 if isinstance(col, PathCollection):
                     a["points"] += [[_num(x), _num(y)] for x, y in col.get_offsets().tolist()]
+            for col in ax.collections:   # seaborn 히트맵
+                if type(col).__name__ == "QuadMesh" and ax.get_label() != "<colorbar>":
+                    for i, row in enumerate(np_rows(col)):
+                        a["bars"].append([_cat(i + 0.5, yt)] + [_num(v) for v in row])
             for im in ax.images:   # 히트맵: 한 줄씩 값 비교
                 for i, row in enumerate(im.get_array().tolist()):
                     a["bars"].append([_cat(i, yt)] + [_num(v) for v in row])
