@@ -244,6 +244,8 @@ function renderTrack(id) {
   const row = (p, showCat) => `
       <li><a href="#/p/${p.id}"><span class="chk">${store.isSolved(p.id) ? '✓' : ''}</span>
       <span>${esc(p.title)}${showCat ? ` <span class="muted catsmall">${esc(p.category)}</span>` : ''}</span><span class="lv" title="난이도">${stars(p.level)}</span></a></li>`;
+  // 푼 기록이 있는 단계·단원에만 초기화 버튼을 보여 준다
+  const resetBtn = (list, attr) => (list.some(p => store.hasRecord(p.id)) ? ` <button class="resetrec" ${attr}>↺ 기록 지우기</button>` : '');
   let sections;
   if (view.mode === 'level') {
     const rank = Object.fromEntries(t.categories.map((c, i) => [c, i]));
@@ -261,7 +263,7 @@ function renderTrack(id) {
     for (const s of t.stages || []) {
       const all = INDEX.filter(p => p.track === id && s.categories.includes(p.category) && inKind(p));
       const first = s.categories.find(c => all.some(p => p.category === c && keep(p)));
-      if (first) stageHead[first] = `<div class="stage"><h2>${esc(s.name)} <span class="muted">${all.filter(p => store.isSolved(p.id)).length} / ${all.length}</span></h2><p class="muted">${esc(s.goal)}</p></div>`;
+      if (first) stageHead[first] = `<div class="stage"><h2>${esc(s.name)} <span class="muted">${all.filter(p => store.isSolved(p.id)).length} / ${all.length}</span>${resetBtn(all, `data-rs="${t.stages.indexOf(s)}"`)}</h2><p class="muted">${esc(s.goal)}</p></div>`;
     }
     sections = t.categories.map(cat => {
       const all = INDEX.filter(p => p.track === id && p.category === cat && inKind(p));
@@ -269,7 +271,7 @@ function renderTrack(id) {
       const list = all.filter(keep);
       if (!list.length) return '';
       const d = all.filter(p => store.isSolved(p.id)).length;
-      return `${stageHead[cat] || ''}<details class="cat" open><summary><b>${esc(cat)}</b> <span class="muted">${d} / ${all.length}</span></summary>
+      return `${stageHead[cat] || ''}<details class="cat" open><summary><b>${esc(cat)}</b> <span class="muted">${d} / ${all.length}</span>${resetBtn(all, `data-rc="${t.categories.indexOf(cat)}"`)}</summary>
       <ul class="plist">${list.map(p => row(p, false)).join('')}</ul></details>`;
     }).join('');
   }
@@ -287,6 +289,17 @@ function renderTrack(id) {
   $app.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { store.setPref('kind:' + id, b.dataset.kind); renderTrack(id); });
   $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { view.mode = b.dataset.mode; renderTrack(id); });
   $app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { view.level = Number(b.dataset.lv); renderTrack(id); });
+  $app.querySelectorAll('.resetrec').forEach(b => b.onclick = e => {
+    e.preventDefault();   // summary 안의 버튼이라 단원이 접히는 것을 막는다
+    const stage = b.dataset.rs !== undefined ? t.stages[b.dataset.rs] : null;
+    const cats = stage ? stage.categories : [t.categories[b.dataset.rc]];
+    const list = orderedList(id, kind).filter(p => cats.includes(p.category));
+    const n = list.filter(p => store.isSolved(p.id)).length;
+    if (!confirm(`'${stage ? stage.name : cats[0]}'의 기록을 지울까요?\n\n해결 표시 ${n}개와 작성한 코드가 지워지고, 동기화한 다른 기기에서도 지워져요. 다른 단원은 그대로예요.\n되돌리려면 먼저 첫 화면에서 '진행 상황 내보내기'로 저장해 두세요.`)) return;
+    store.reset(list.map(p => p.id));
+    if (list.length) store.setLast(kind === 'quiz' ? `${id}:quiz` : id, list[0].id);   // 이어서 풀기가 지운 곳의 첫 문제를 가리키게
+    renderTrack(id);
+  });
   document.getElementById('unsolved').onclick = () => { view.unsolved = !view.unsolved; renderTrack(id); };
 }
 

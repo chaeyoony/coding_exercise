@@ -245,6 +245,29 @@ check('데이터사이언스: 첫 단원이 NumPy ①', (await page.locator('det
   await page.click('#reset');
   check('처음 코드로 되돌리면 줄 번호도 갱신', (await page.locator('.editor .gutter pre').textContent()).split('\n').length === (await page.inputValue('#code')).split('\n').length);
 }
+// 단계 기록 지우기: NumPy 단계만 지워지고 다른 단원은 남는다
+{
+  const idx = JSON.parse(fs.readFileSync('site/problems/index.json', 'utf8')).problems.filter(p => p.track === 'ds');
+  const np = idx.filter(p => p.category.startsWith('NumPy')), other = idx.filter(p => !p.category.startsWith('NumPy')).slice(0, 3);
+  const pg = await (await browser.newContext()).newPage();
+  let accept = false;
+  pg.on('dialog', d => (accept ? d.accept() : d.dismiss()));
+  await pg.goto(base);
+  await pg.evaluate(ids => localStorage.setItem('practice-platform:v1', JSON.stringify({ solved: Object.fromEntries(ids.map(i => [i, 1])), code: Object.fromEntries(ids.map(i => [i, 'x'])), last: { ds: ids.at(-1) } })), [...np, ...other].map(p => p.id));
+  await pg.goto(base + 't/ds'); await pg.reload();
+  const rec = () => pg.evaluate(() => JSON.parse(localStorage.getItem('practice-platform:v1')));
+  await pg.locator('.stage .resetrec').first().click();
+  check('기록 지우기: 취소하면 그대로', Object.keys((await rec()).solved).length === np.length + 3);
+  accept = true;
+  await pg.locator('.stage .resetrec').first().click();
+  const m = await rec();
+  check('기록 지우기: NumPy 단계만 지워짐', np.every(p => !m.solved[p.id] && !(p.id in m.code)) && other.every(p => m.solved[p.id] && m.code[p.id] === 'x'), Object.keys(m.solved).join());
+  check('기록 지우기: 진행률이 0으로 보임', (await pg.locator('.stage h2').first().innerText()).includes(`0 / ${np.length}`));
+  await pg.goto(base); await pg.waitForSelector('.card .play');
+  const href = await pg.locator('.card', { hasText: '데이터사이언스' }).locator('.play').first().getAttribute('href');
+  check('기록 지우기: 이어서 풀기가 NumPy 문제를 가리킴', np.some(p => href.endsWith('/' + p.id)), href);
+  await pg.context().close();
+}
 await queueDone;
 await browser.close(); srv.kill();
 console.log(fail ? `\n실패 ${fail}건` : '\n화면 테스트 모두 통과');

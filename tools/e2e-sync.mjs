@@ -88,8 +88,30 @@ await A.waitForSelector('.card');
 const pyA = await A.locator('.card', { hasText: '파이썬' }).innerText();
 check('기기 A에도 기기 B의 풀이가 반영됨', /2 \/ \d+ 해결/.test(pyA), pyA);
 
-// 연결 해제해도 로컬 기록은 남는다
+// 단원 기록 지우기: 다른 기기에도 지워지고, 옛 기록이 되살아나지 않는다
 A.on('dialog', d => d.accept());
+const rec = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('practice-platform:v1')));
+const cat11 = JSON.parse(fs.readFileSync('site/problems/index.json', 'utf8')).problems.find(p => p.id === 'py-011').category;
+const backup = JSON.stringify(await rec(A));
+const beforeReset = Object.values(gists)[0].content;
+await A.goto(base + '#/t/python');
+await A.locator('details.cat', { has: A.locator('summary b', { hasText: cat11 }) }).first().locator('.resetrec').click();
+const syncOnHome = async pg => { await pg.goto(base + '#/'); await pg.reload(); await pg.waitForSelector('#syncbox'); await pg.waitForTimeout(2500); };
+await syncOnHome(A);
+const cloud = () => JSON.parse(Object.values(gists)[0].content);
+check('지운 기록이 Gist에서도 지워짐', !cloud().solved['py-011'] && !('py-011' in cloud().code) && !!cloud().resetAt['py-011'], JSON.stringify(cloud()).slice(0, 300));
+await syncOnHome(B);
+const recB = await rec(B);
+check('다른 기기에서도 지워지고 되살아나지 않음', !recB.solved['py-011'] && !recB.code['py-011'] && !cloud().solved['py-011']);
+Object.values(gists)[0].content = beforeReset;   // 옛 버전 화면을 쓰는 기기가 옛 기록을 덮어쓴 상황
+await syncOnHome(A);
+check('옛 기록이 덮어써져도 다시 지워짐', !(await rec(A)).solved['py-011'] && !cloud().solved['py-011']);
+await A.setInputFiles('#impf', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
+await A.waitForTimeout(500);
+check('내보낸 파일을 가져오면 지운 기록이 돌아옴', !!(await rec(A)).solved['py-011'] && (await rec(A)).code['py-011'] === 'print(1)');
+
+// 연결 해제해도 로컬 기록은 남는다
+await A.goto(base + '#/'); await A.waitForSelector('#syncbox');
 await A.click('#syncbox summary');
 await A.click('#syncoff');
 await A.waitForSelector('#synctoken');
