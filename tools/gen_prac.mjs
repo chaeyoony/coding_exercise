@@ -1,0 +1,51 @@
+// 실무 손풀기용 가상 데이터(온라인 쇼핑몰 주문·방문 기록·일별 매출). 고정 난수라 항상 같은 결과가 나온다. 실제 회사와 무관.
+import fs from 'node:fs';
+const w = (name, head, rows) => fs.writeFileSync(`site/datasets/${name}.csv`, [head, ...rows].map(r => r.join(',')).join('\n') + '\n');
+let s = 777123;
+const u = () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
+const n = () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u());
+const pick = (xs, ps) => { let r = u(); for (let i = 0; i < xs.length; i++) { if (r < ps[i]) return xs[i]; r -= ps[i]; } return xs.at(-1); };
+for (let i = 0; i < 20; i++) u();
+const DAY = 86400000, d0 = Date.UTC(2024, 0, 1);
+const day = t => new Date(t).toISOString().slice(0, 10);
+
+// 주문: 고객 90명, 첫 구매는 1~6월에 흩어지고 재구매는 갈수록 줄어든다
+const ord = [];
+for (let c = 1; c <= 90; c++) {
+  let t = d0 + Math.floor(u() * 180) * DAY;
+  const ch = pick(['검색', '광고', '앱', '소개'], [0.35, 0.3, 0.2, 0.15]);
+  const keep = { 검색: 0.72, 광고: 0.55, 앱: 0.82, 소개: 0.78 }[ch], base = 15000 + 45000 * u();
+  while (t < Date.UTC(2025, 0, 1)) {
+    ord.push([t, c, ch, Math.max(3000, Math.round(base * Math.exp(0.45 * n()) / 100) * 100)]);
+    if (u() > keep) break;
+    t += Math.ceil(-Math.log(u()) * 38) * DAY;
+  }
+}
+ord.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+w('web_orders', ['order_id', 'cust_id', 'order_date', 'channel', 'amount'], ord.map((r, i) => [i + 1, r[1], day(r[0]), r[2], r[3]]));
+
+// 방문 기록: 사용자 60명, 방문마다 visit → view → cart → purchase 로 갈수록 줄어든다
+const ev = [];
+for (let c = 1; c <= 60; c++) {
+  const device = pick(['mobile', 'desktop'], [0.65, 0.35]);
+  const m = 1 + Math.floor(u() * 3);
+  for (let k = 0; k < m; k++) {
+    let t = Date.UTC(2024, 4, 1) + Math.floor(u() * 14 * 86400) * 1000;
+    const add = e => { ev.push([t, c, device, e]); t += (20 + Math.floor(u() * 400)) * 1000; };
+    add('visit');
+    if (u() < 0.8) { add('view'); if (u() < 0.5) add('view');
+      if (u() < (device === 'mobile' ? 0.42 : 0.55)) { add('cart'); if (u() < (device === 'mobile' ? 0.45 : 0.65)) add('purchase'); } }
+  }
+}
+ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+w('web_events', ['event_id', 'user_id', 'ts', 'device', 'event'], ev.map((r, i) => [i + 1, r[1], new Date(r[0]).toISOString().slice(0, 19).replace('T', ' '), r[2], r[3]]));
+
+// 일별 매출 2년: 주말에 높고 완만히 늘어난다. 기록이 빠진 날이 있다
+const daily = [];
+for (let i = 0; i < 731; i++) {
+  const t = Date.UTC(2023, 0, 1) + i * DAY, wd = new Date(t).getUTCDay();
+  const visitors = Math.round((400 + 0.25 * i + (wd === 0 || wd === 6 ? 130 : 0)) * (1 + 0.08 * n()));
+  const sales = Math.round(visitors * (2.1 + 0.25 * n()) / 1) * 10;
+  if (u() > 0.03) daily.push([day(t), visitors, sales]);
+}
+w('daily_sales', ['date', 'visitors', 'sales'], daily);

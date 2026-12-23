@@ -1,0 +1,48 @@
+// 함수 이름별 추가 채점(숨은 테스트). 우연히 맞는 답을 걸러 내려고 문제마다 테스트를 4개 이상으로 맞춘다.
+export default {
+  // NumPy ⑥
+  pass_label: ['pass_label([0, 100, 59, 60, 61], 60).tolist()'], where_over: ['where_over([1, 2], 9).tolist()'], limit_range: ['limit_range([-9, 0, 9], -1, 1).tolist()'],
+  with_shipping: ['with_shipping([0, 30001, 27000, 30000]).tolist()'], grade3: ['grade3([89, 90, 0, 80]).tolist()'], member_tier: ['member_tier([499999, 100000, 7000000]).tolist()'],
+  nan_report: ['nan_report([0, np.nan, 0, 1])'], fill_mean: ['fill_mean([np.nan, 0, 6, 0]).tolist()'], keep_codes: ['keep_codes([1, 2, 3, 2], [2, 9]).tolist()'],
+  risk_flag: ['risk_flag([31, 90, 0, 45], [2, 3, 3, 10]).tolist()'], safe_ctr: ['safe_ctr([2, 0, 7], [3, 5, 0]).tolist()'], fill_col_mean: ['fill_col_mean([[1, np.nan], [2, 8], [np.nan, 4], [6, 0]]).tolist()'],
+  rows_at_least: ['rows_at_least([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 2, 6).tolist()'], cap_outliers: ['cap_outliers([0, 10, 10, 11, 12, 13, 50]).tolist()'],
+  // NumPy ⑦
+  sort_desc: ['sort_desc([2.5, -3, 10, 0]).tolist()'], distinct: ['distinct([9, -1, 9, 0, -1]).tolist()'], running_total: ['running_total([0, 0, 4, 1]).tolist()'], day_change: ['day_change([10, 0, -5, 5]).tolist()'],
+  weighted_mean: ['weighted_mean([100, 0, 50], [1, 2, 3])'], top_positions: ['top_positions([4, 1, 9, 7, 3], 3).tolist()'], names_by_score: ['names_by_score(["p", "q", "r", "s"], [5, 1, 9, 7]).tolist()'],
+  sort_rows_by: ['sort_rows_by([[1, 9, 2], [2, 8, 1], [3, 7, 3]], 2).tolist()'], count_values: ['[x.tolist() for x in count_values([0, -1, 0, 7, 7, 7])]'], growth_rate: ['growth_rate([3, 4, 5, 6]).tolist()'],
+  median_p90: ['median_p90([9, 1, 100, 4, 6]).tolist()'], age_bin: ['age_bin([0, 19, 20, 39, 41]).tolist()'], sum_by_store: ['sum_by_store([3, 0, 3], [1, 2, 3]).tolist()'],
+  moving_mean: ['moving_mean([3, 0, 9, 6, 1, 2], 4).tolist()'], most_common: ['most_common([9, 9, 1, 1, 5])'], to_codes: ['to_codes(["다", "가", "나", "가"]).tolist()'],
+  cum_share: ['cum_share([3, 9, 1, 7]).tolist()'], pareto_count: ['pareto_count([5, 40, 5, 40, 10])'], drawdown: ['drawdown([10, 5, 20, 15, 10, 25]).tolist()'],
+  // NumPy ⑧·⑨
+  roll: ['len(roll(7, 12))'], make_normal: ['make_normal(5, 0, 1, 4).round(3).tolist()'], sample_ids: ['sample_ids([7, 8, 9, 10], 3, 1).tolist()'], split_index: ['[x.tolist() for x in split_index(8, 0.25, 4)]'],
+  vip_share: ['vip_share(200, 9)'], boot_ci: ['boot_ci([1, 2, 3, 4, 5, 6, 7, 8], 500, 3).tolist()'], stockout_prob: ['stockout_prob(30, 10, 1000, 2)'], perm_test: ['perm_test([1, 5, 9], [9, 5, 1], 300, 4)'],
+  store_total_share: ['[x.tolist() for x in store_total_share([[7, 0], [1, 2], [0, 10]])]'], below_goal: ['below_goal([[3, 9, 1], [8, 2, 4]], [5, 4]).tolist()'], growth_table: ['growth_table([[3, 4, 6], [8, 6, 3]]).tolist()'],
+  best_month: ['best_month([[2, 5, 1], [9, 1, 1], [0, 0, 4]], ["4월", "5월", "6월"]).tolist()'], nearest_store: ['nearest_store([[0, 10], [10, 0]], [[9, 0], [0, 0], [0, 9]]).tolist()'],
+  cosine_matrix: ['cosine_matrix([[3, 4], [4, 3], [0, 1]]).tolist()'], event_effect: ['event_effect([10, 20, 30, 60, 60], 3)'],
+  // PyTorch
+  tensor_summary: ['tensor_summary([[0], [1], [2]])'], int_mean: ['int_mean([1, 2])'], as_column: ['as_column([0, -7]).tolist()'], center_cols: ['center_cols([[1, 2, 3], [4, 5, 6], [7, 8, 12]]).tolist()'],
+  accuracy_from_logits: ['accuracy_from_logits([[1.0, 5.0, 2.0], [3.0, 1.0, 2.0], [0.0, 0.0, 1.0], [2.0, 1.0, 0.0]], [1, 0, 2, 2])'], slope_at: ['slope_at(1.5)'], mse_grads: ['mse_grads([1.0, 3.0], [0.0, 1.0], -1, 2)'],
+  grad_piles_up: ['grad_piles_up(-2)', 'grad_piles_up(0)'], fit_slope: ['fit_slope([1.0, 2.0], [-3.0, -6.0], 0.1, 50)'], linear_info: ['linear_info(5, 7)'], make_mlp: ['[list(p.shape) for p in make_mlp(6).parameters()]'],
+  build_net: ['sum(p.numel() for p in build_net(5, 3).parameters())'], two_losses: ['two_losses([1.0, 2.0, 6.0], [2.0, 2.0, 2.0], [[1.0, 2.0, 3.0], [3.0, 1.0, 0.0]], [2, 1])'], binary_loss: ['binary_loss([1.0, -1.0, 0.5], [1, 0, 0])'],
+  one_step: ['one_step([[2.0], [4.0]], [[1.0], [0.0]], 0.05)'], train_line: ['train_line([[-1.0], [0.0], [1.0]], [[-3.0], [0.0], [3.0]], 300)', 'train_line([[1.0], [2.0]], [[5.0], [5.0]], 1500)'],
+  batch_sums: ['batch_sums([[0.0]] * 7, [1, 2, 3, 4, 5, 6, 7], 3)'],
+  train_classifier: ['train_classifier([[i % 7 / 7, i % 5 / 5 + 3 * (i % 2) - 2] for i in range(70)], [i % 2 for i in range(70)]) >= 0.95', 'train_classifier([[2 - 4 * (i % 2), i % 3 - 1] for i in range(48)], [i % 2 for i in range(48)]) >= 0.95'],
+  dropout_modes: ['[type(v).__name__ for v in dropout_modes()]', 'len(dropout_modes())', 'dropout_modes() == dropout_modes()'],
+  scale_both: ['[list(x.shape) for x in scale_both([[1, 2], [3, 5], [4, 4]], [[0, 0]])]', '[[[round(v, 3) for v in r] for r in x.tolist()] for x in scale_both([[1, 0], [2, 4], [6, 5]], [[3, 3], [0, 9]])]'],
+  save_and_load: ['save_and_load("/tmp/model_a.pt")', '(save_and_load("/tmp/model_b.pt"), sorted(torch.load("/tmp/model_b.pt").keys()))[1]', '(save_and_load("/tmp/model_c.pt"), list(torch.load("/tmp/model_c.pt")["0.weight"].shape))[1]'],
+  make_dataset: ['[str(v.dtype) for v in make_dataset([{"age": 30, "visits": 5, "churned": 1}])[0]]'], embed_shape: ['embed_shape([1, 1, 1, 0], [[0.0, 0.0, 0.0]] * 4, 2)', 'embed_shape([3, 2], [[1.0], [2.0]], 4)'],
+  early_stop: ['early_stop([0.3, 0.4, 0.5, 0.1], 1)'], train_churn: ['train_churn([[i * 17 % 100, i * 23 % 90] for i in range(320)], [int(i * 17 % 100 > 50) for i in range(320)]) >= 0.85', '0 <= train_churn([[i * 7 % 10, i % 4] for i in range(60)], [int(i * 7 % 10 > 4) for i in range(60)]) <= 1'],
+  // TensorFlow·Keras
+  tf_summary: ['tf_summary([[1, 2, 3, 4]])'], add_mixed: ['add_mixed([0, -1, 5], [1.0, 1.0, 0.25]).numpy().tolist()', 'add_mixed([1], [1.0]).dtype.name'],
+  row_mean_col_sum: ['[x.numpy().tolist() for x in row_mean_col_sum([[1.0], [2.0], [9.0]])]', '[x.numpy().tolist() for x in row_mean_col_sum([[0.0, 1.0], [1.0, 1.0], [4.0, 0.0]])]'],
+  linear_predict: ['linear_predict([[1.0, 0.0, 2.0], [0.0, 1.0, 1.0]], [1.0, 2.0, 3.0], -1.0).numpy().tolist()', 'len(linear_predict([[1.0], [2.0], [3.0]], [1.0], 0.0).shape)'],
+  cube_slope: ['cube_slope(0.5)'], tape_fit: ['tape_fit([1.0, 2.0], [4.0, 4.0], 0.1, 2)', 'tape_fit([-1.0, 0.0, 1.0], [2.0, 0.0, -2.0], 0.1, 300)'],
+  squared_batches: ['squared_batches([0, -1, -2, -3], 2)', 'squared_batches([5, 6, 7], 1)'], keras_mlp: ['[l.units for l in keras_mlp(5).layers]'],
+  dense_with: ['dense_with([-1.0, 1.0], 0.0, [[1.0, 3.0], [2.0, 2.0], [5.0, 0.0]]).tolist()', 'dense_with([1.0, 1.0], 1.0, [[0.0, 0.0], [1.0, 1.0]]).shape == (2,)'],
+  keras_line: ['keras_line([[1.0], [2.0]], [[2.0], [3.0]], 1)', 'keras_line([[-1.0], [0.0], [1.0]], [[-1.0], [2.0], [5.0]], 150)'], loss_curve: ['loss_curve([[1.0], [2.0]], [[1.0], [2.0]], 3)', 'len(loss_curve([[0.0], [1.0]], [[1.0], [0.0]], 7))'],
+  keras_binary: ['keras_binary([[i % 5 / 5 - 4 * (i % 2) + 2, i % 7 / 7] for i in range(60)], [i % 2 for i in range(60)]) >= 0.95', 'keras_binary([[i % 7 / 7, 0.0, 4 * (i % 2) - 2] for i in range(70)], [i % 2 for i in range(70)]) >= 0.95', 'keras_binary([[2 - 4 * (i % 2), i % 3 - 1] for i in range(64)], [i % 2 for i in range(64)]) >= 0.95'],
+  keras_three: ['keras_three([[4 * (i % 3) + i % 5 / 5, 4 * (i % 3 == 1) + i % 4 / 4] for i in range(90)], [i % 3 for i in range(90)], [[8.4, 0.4]])', 'keras_three([[5 * (i % 3 == 0), 5 * (i % 3 == 1), i % 4 / 4] for i in range(90)], [i % 3 for i in range(90)], [[0, 0, 0.5], [5, 0, 0.5], [0, 5, 0.5]])', 'len(keras_three([[5 * (i % 3 == 0), 5 * (i % 3 == 1)] for i in range(30)], [i % 3 for i in range(30)], [[0, 0]] * 4))'],
+  normalize_layer: ['normalize_layer([[1, 5, 0], [2, 5, 9], [3, 8, 3]]).shape', 'normalize_layer([[1, 0], [1, 4], [4, 8]]).tolist()'],
+  stops_early: ['stops_early([[i * 13 % 50 / 50, i % 2] for i in range(50)], [(i * 31 % 10) / 10 for i in range(50)])', 'stops_early([[i * 29 % 80 / 80] for i in range(80)], [(i * 47 % 9) / 9 for i in range(80)])', 'type(stops_early([[i * 7 % 40 / 40] for i in range(40)], [(i * 11 % 10) / 10 for i in range(40)])).__name__'],
+  keras_churn: ['keras_churn([[i * 29 % 50, i * 31 % 40, i % 3] for i in range(400)], [int((i * 29 % 50) > (i * 31 % 40)) for i in range(400)]) >= 0.85', 'keras_churn([[i * 17 % 100, i * 23 % 90] for i in range(320)], [int(i * 17 % 100 > 50) for i in range(320)]) >= 0.85', '0 <= keras_churn([[i * 7 % 10, i % 4] for i in range(60)], [int(i * 7 % 10 > 4) for i in range(60)]) <= 1'],
+};

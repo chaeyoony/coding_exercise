@@ -942,7 +942,7 @@ softmax(z) = e^z / Σ e^z       # 다중 분류 출력 (합이 1)</pre>
 <li><b>어텐션/트랜스포머</b>: <code>softmax(Q·Kᵀ/√d)·V</code>, 위치 인코딩(sin/cos)으로 순서 정보 추가</li>
 </ul>`),
   n('ds-dl-frameworks', 'ds', 'TensorFlow·PyTorch 대응표', `
-<p class="muted">이 사이트에서는 두 라이브러리를 직접 실행할 수 없어서 같은 개념을 넘파이로 만들어요. 실제로 쓸 때의 코드는 아래처럼 대응돼요.</p>
+<p class="muted">DL ③·④ 단원에서는 원리를 넘파이로 직접 만들고, PyTorch·TensorFlow 실전 단원에서 오른쪽 문법을 그대로 써 봐요.</p>
 <table class="t"><thead><tr><th>개념</th><th>이 사이트(NumPy)</th><th>TensorFlow / Keras</th><th>PyTorch</th></tr></thead><tbody>
 <tr><td>텐서 만들기</td><td><code>np.array(...)</code></td><td><code>tf.constant(...)</code></td><td><code>torch.tensor(...)</code></td></tr>
 <tr><td>모양</td><td><code>a.shape</code></td><td><code>t.shape</code></td><td><code>t.shape</code></td></tr>
@@ -966,6 +966,125 @@ softmax(z) = e^z / Σ e^z       # 다중 분류 출력 (합이 1)</pre>
 <pre class="out">model = keras.Sequential([layers.Dense(16, activation="relu"), layers.Dense(1)])
 model.compile(optimizer="adam", loss="mse")
 model.fit(X, y, epochs=10, batch_size=32)</pre>`),
+
+  n('ds-numpy-work', 'ds', 'NumPy 실무 손풀기', `
+<h3>조건으로 값 바꾸기</h3>
+<pre class="out">np.where(a >= 60, "합격", "불합격")     # CASE WHEN
+np.where(a > 10)[0]                      # 조건에 맞는 위치
+np.select([a >= 90, a >= 80], ["A", "B"], default="C")
+np.clip(a, 1, 5)                         # 범위 밖 값 자르기
+np.isnan(a); np.nanmean(a)               # 빈 값 찾기 / 빼고 평균
+np.isin(a, [1, 5])                       # SQL 의 IN
+(a > 30) &amp; (b >= 3)                      # 조건마다 괄호, and 대신 &amp;</pre>
+<h3>정렬·고유값·누적</h3>
+<pre class="out">np.sort(a)[::-1]                         # 큰 순
+order = np.argsort(a)[::-1]; names[order] # 다른 배열을 같은 순서로
+values, counts = np.unique(a, return_counts=True)   # GROUP BY COUNT
+a.cumsum(); np.diff(a)                   # 누적 / 앞 값과의 차이
+np.percentile(a, [25, 50, 75])
+np.digitize(a, [20, 30, 40]); np.bincount(번호, weights=값)</pre>
+<h3>난수와 시뮬레이션</h3>
+<pre class="out">rng = np.random.default_rng(42)          # 시드를 정하면 항상 같은 결과
+rng.integers(1, 7, size=10); rng.normal(평균, 표준편차, size=100)
+rng.choice(a, size=5, replace=False)     # 겹치지 않게 뽑기
+rng.permutation(n)                       # 섞은 번호 (학습·시험 나누기)</pre>`),
+  n('ds-pandas-work', 'ds', 'pandas 실무 손풀기', `
+<h3>조회와 이어 쓰기</h3>
+<pre class="out">df.query("age >= 30 and plan == @p")     # @ 는 바깥 변수
+(df.assign(total=lambda d: d["a"] * d["b"])
+   .groupby("plan", as_index=False)
+   .agg(n=("id", "count"), avg=("total", "mean"))
+   .query("n >= 25")                     # HAVING
+   .sort_values("avg", ascending=False))
+df.loc[조건, "열"] = 값                   # 조건에 맞는 칸만 고치기</pre>
+<h3>순위·이전 값·누적 (윈도우 함수)</h3>
+<table class="t"><thead><tr><th>SQL</th><th>pandas</th></tr></thead><tbody>
+<tr><td>LAG(x)</td><td><code>g["x"].shift()</code></td></tr>
+<tr><td>RANK()</td><td><code>g["x"].rank(method="min", ascending=False)</code></td></tr>
+<tr><td>ROW_NUMBER()</td><td><code>g.cumcount() + 1</code></td></tr>
+<tr><td>SUM(x) OVER (ORDER BY …)</td><td><code>g["x"].cumsum()</code></td></tr>
+<tr><td>AVG(x) OVER (PARTITION BY …)</td><td><code>g["x"].transform("mean")</code></td></tr>
+</tbody></table>
+<p class="muted"><code>g = df.sort_values("날짜").groupby("고객")</code>. 정렬을 먼저 해야 해요.</p>
+<h3>시계열</h3>
+<pre class="out">s = df.set_index("date")["sales"]
+s.resample("MS").sum()                   # 월별 합계
+s.rolling(7).mean()                      # 7일 이동평균
+s.reindex(pd.date_range("2024-01-01", "2024-01-31"))   # 빠진 날 드러내기
+s.shift(12)                              # 월별 표에서 전년 같은 달</pre>
+<h3>모양 바꾸기·검수</h3>
+<pre class="out">df.pivot_table(index="a", columns="b", values="v", aggfunc="sum", margins=True)
+df.melt(id_vars="a", var_name="b", value_name="v")     # 넓은 표 → 긴 표
+pd.cut(x, [0, 30, 50]); pd.qcut(x, 4)    # 경계로 나누기 / 인원으로 나누기
+a.merge(b, on="id", validate="many_to_one")            # 중복이면 바로 오류
+pd.read_csv(path, chunksize=100000)      # 큰 파일을 나눠 읽기</pre>`),
+  n('ds-sklearn-work', 'ds', 'scikit-learn 평가·운영', `
+<h3>분류 평가</h3>
+<pre class="out">confusion_matrix(y, pred)                # 행 = 정답, 열 = 예측
+precision = 이탈이라 한 사람 중 진짜 비율
+recall    = 진짜 이탈 중 잡아낸 비율
+roc_auc_score(y, prob); average_precision_score(y, prob)   # 확률을 넣기
+pred = (prob >= 0.3).astype(int)         # 기준점은 비용을 보고 정하기</pre>
+<h3>검증을 나누는 방법</h3>
+<pre class="out">보통 분류        StratifiedKFold (비율 유지)
+시간이 있으면    TimeSeriesSplit (과거로 미래 맞히기)
+한 고객이 여러 행 GroupKFold (같은 고객이 양쪽에 안 들어가게)</pre>
+<h3>누수 막기와 저장</h3>
+<pre class="out">model = make_pipeline(SimpleImputer(), StandardScaler(), LogisticRegression())
+cross_validate(model, X, y, cv=5, scoring=["roc_auc", "recall"])
+joblib.dump(model, "model.joblib")       # 전처리까지 통째로 저장
+joblib.load("model.joblib").predict(new)</pre>`),
+  n('ds-torch', 'ds', 'PyTorch 손풀기', `
+<p class="muted">문제를 풀 때는 브라우저 안의 <b>연습용 엔진</b>이 실행해요. 자주 쓰는 문법은 진짜와 같지만 모든 기능이 있지는 않아요. 진짜로 돌려 보려면 Google Colab 에 코드를 그대로 붙여 넣으면 돼요.</p>
+<h3>텐서와 자동 미분</h3>
+<pre class="out">x = torch.tensor([[1., 2.]]); x.shape; x.float(); x.view(-1, 1)
+x.mean(dim=0)                            # axis 대신 dim
+w = torch.tensor(0.0, requires_grad=True)
+loss.backward(); w.grad                  # 기울기 (안 지우면 계속 더해져요)</pre>
+<h3>학습 루프 (통째로 외우기)</h3>
+<pre class="out">model = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 1))
+loss_fn = nn.BCEWithLogitsLoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+loader = DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)
+for epoch in range(20):
+    model.train()
+    for xb, yb in loader:
+        loss = loss_fn(model(xb), yb)    # 예측 → 손실
+        optimizer.zero_grad()            # 기울기 지우기
+        loss.backward()                  # 기울기 계산
+        optimizer.step()                 # 갱신
+model.eval()
+with torch.no_grad():
+    prob = torch.sigmoid(model(X_test))</pre>
+<h3>손실 함수와 정답 모양</h3>
+<table class="t"><thead><tr><th>문제</th><th>마지막 층</th><th>손실</th><th>정답</th></tr></thead><tbody>
+<tr><td>숫자 예측</td><td><code>Linear(.., 1)</code></td><td><code>MSELoss</code></td><td>float, (n, 1)</td></tr>
+<tr><td>예/아니오</td><td><code>Linear(.., 1)</code></td><td><code>BCEWithLogitsLoss</code></td><td>float, (n, 1)</td></tr>
+<tr><td>종류 k개</td><td><code>Linear(.., k)</code></td><td><code>CrossEntropyLoss</code></td><td>long, (n,)</td></tr>
+</tbody></table>`),
+  n('ds-tf', 'ds', 'TensorFlow·Keras 손풀기', `
+<p class="muted">문제를 풀 때는 브라우저 안의 <b>연습용 엔진</b>이 실행해요. 자주 쓰는 문법은 진짜와 같지만 모든 기능이 있지는 않아요. 진짜로 돌려 보려면 Google Colab 에 코드를 그대로 붙여 넣으면 돼요.</p>
+<h3>텐서와 GradientTape</h3>
+<pre class="out">t = tf.constant([[1., 2.]]); tf.cast(t, tf.float32); tf.reduce_mean(t, axis=0)
+w = tf.Variable(0.0)
+with tf.GradientTape() as tape:
+    loss = tf.reduce_mean((w * x - y) ** 2)
+w.assign_sub(0.1 * tape.gradient(loss, w))</pre>
+<h3>Keras 기본형 (통째로 외우기)</h3>
+<pre class="out">model = keras.Sequential([
+    keras.Input(shape=(4,)),
+    keras.layers.Dense(16, activation="relu"),
+    keras.layers.Dense(1, activation="sigmoid")])
+model.compile(optimizer="adam", loss="binary_crossentropy", metrics=["accuracy"])
+stop = keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)
+h = model.fit(X, y, validation_split=0.2, epochs=100, callbacks=[stop], verbose=0)
+model.evaluate(X_test, y_test); model.predict(X_new)</pre>
+<h3>마지막 층과 손실</h3>
+<table class="t"><thead><tr><th>문제</th><th>마지막 층</th><th>loss</th></tr></thead><tbody>
+<tr><td>숫자 예측</td><td><code>Dense(1)</code></td><td><code>"mse"</code></td></tr>
+<tr><td>예/아니오</td><td><code>Dense(1, activation="sigmoid")</code></td><td><code>"binary_crossentropy"</code></td></tr>
+<tr><td>종류 k개</td><td><code>Dense(k, activation="softmax")</code></td><td><code>"sparse_categorical_crossentropy"</code></td></tr>
+</tbody></table>`),
 
   // ================= R =================
   n('r-basics', 'r', 'R 기초 문법', `
@@ -1752,6 +1871,24 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "NumPy ⑥ 조건으로 값 바꾸기 (where·select)": ["ds-numpy-work","ds-numpy"],
+  "NumPy ⑦ 정렬·고유값·누적": ["ds-numpy-work","ds-numpy"],
+  "NumPy ⑧ 난수와 시뮬레이션": ["ds-numpy-work","ds-numpy"],
+  "NumPy ⑨ 실무 미니 프로젝트": ["ds-numpy-work","ds-numpy"],
+  "pandas 실무 ① 조회·메서드 체이닝": ["ds-pandas-work"],
+  "pandas 실무 ② 순위·이전 값·누적": ["ds-pandas-work"],
+  "pandas 실무 ③ 시계열": ["ds-pandas-work"],
+  "pandas 실무 ④ 모양 바꾸기·구간": ["ds-pandas-work"],
+  "pandas 실무 ⑤ 검수와 큰 데이터": ["ds-pandas-work"],
+  "pandas 실무 ⑥ 프로젝트: RFM·코호트·퍼널": ["ds-pandas-work"],
+  "scikit-learn 실전 ③ 평가 깊게 보기": ["ds-sklearn-work","ds-sklearn"],
+  "scikit-learn 실전 ④ 전처리·특성 만들기": ["ds-sklearn-work","ds-sklearn"],
+  "scikit-learn 실전 ⑤ 모델 선택·해석·운영": ["ds-sklearn-work","ds-sklearn"],
+  "PyTorch 실전 ① 텐서와 자동 미분": ["ds-torch","ds-dl-frameworks"],
+  "PyTorch 실전 ② 모델과 학습 루프": ["ds-torch","ds-dl-frameworks"],
+  "PyTorch 실전 ③ 실무 습관": ["ds-torch","ds-dl-frameworks"],
+  "TensorFlow 실전 ① 텐서와 GradientTape": ["ds-tf","ds-dl-frameworks"],
+  "TensorFlow 실전 ② Keras로 모델 만들기": ["ds-tf","ds-dl-frameworks"],
   "회귀 ① 산점도와 상관": ["ds-reg"],
   "R 회귀 ① 산점도와 상관": ["r-reg"],
   "회귀 ② 단순회귀": ["ds-reg"],

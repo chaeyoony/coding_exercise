@@ -1,5 +1,5 @@
 // 딥러닝 사다리 (4단계): 기본기 → 대표 네트워크(CNN·RNN·어텐션) → TensorFlow식 텐서·층·모델 → PyTorch식 autograd·학습 루프
-// TensorFlow, PyTorch 는 이 브라우저(Pyodide)에서 실행할 수 없어서 같은 개념을 NumPy 와 파이썬으로 직접 만들어 본다.
+// 원리를 NumPy 와 파이썬으로 직접 만들어 보는 단원. 실제 torch / tensorflow 문법 연습은 prac_dl.mjs.
 import VAL from './dsdl_values.mjs';
 const D1 = 'DL ① 딥러닝 기본기';
 const D2 = 'DL ② 대표 딥러닝 네트워크 (CNN·RNN·어텐션)';
@@ -13,8 +13,8 @@ const f = (category, level, title, sig, desc, solution, hint, tests, extra = {})
   track: 'ds', category, level, title, desc, solution, hint, tests: V(...tests), packages: NP,
   starter: `import numpy as np\n\n\n${sig.startsWith('class') ? sig + ':\n    pass\n' : 'def ' + sig + ':\n    pass\n'}`, ...extra,
 });
-const NOTE_TF = '<p class="muted">TensorFlow는 이 브라우저에서 실행할 수 없어요. 대신 같은 <b>개념</b>(텐서, 층, 모델)을 넘파이로 직접 만들어 보면서 익혀요. 나중에 TensorFlow/Keras를 쓸 때 이름만 바꿔 그대로 이해할 수 있어요.</p>';
-const NOTE_PT = '<p class="muted">PyTorch도 이 브라우저에서 실행할 수 없어요. 대신 PyTorch의 핵심인 <b>자동 미분(autograd)</b>과 <b>학습 루프</b>를 파이썬으로 직접 만들어 봐요.</p>';
+const NOTE_TF = '<p class="muted">여기서는 TensorFlow 의 <b>원리</b>(텐서, 층, 모델)를 넘파이로 직접 만들어 봐요. 진짜 문법은 뒤의 <b>TensorFlow 실전</b> 단원에서 연습해요.</p>';
+const NOTE_PT = '<p class="muted">여기서는 PyTorch 의 핵심인 <b>자동 미분(autograd)</b>과 <b>학습 루프</b>를 파이썬으로 직접 만들어 봐요. 진짜 문법은 뒤의 <b>PyTorch 실전</b> 단원에서 연습해요.</p>';
 
 // autograd 문제 채점용 숨은 보조 코드
 const SETUP_GRAD = `def run_grad(fn, vals):

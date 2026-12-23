@@ -1,11 +1,11 @@
 // 데이터사이언스 커리큘럼: 이 순서가 화면 순서이자 '다음 문제' 순서다.
 const DS_STAGES = [
   { name: '1단계 NumPy — 숫자 묶음 다루기', goal: '표 계산의 바탕이에요. 반복문 없이 한꺼번에 계산하는 감각을 익혀요.',
-    categories: ['NumPy ① 배열 만들기·속성', 'NumPy ② 인덱싱·슬라이싱·모양 바꾸기', 'NumPy ③ 연산·집계·브로드캐스팅', 'NumPy ④ 불리언 배열·종합', 'NumPy ⑤ 연습문제'] },
+    categories: ['NumPy ① 배열 만들기·속성', 'NumPy ② 인덱싱·슬라이싱·모양 바꾸기', 'NumPy ③ 연산·집계·브로드캐스팅', 'NumPy ④ 불리언 배열·종합', 'NumPy ⑤ 연습문제', 'NumPy ⑥ 조건으로 값 바꾸기 (where·select)', 'NumPy ⑦ 정렬·고유값·누적', 'NumPy ⑧ 난수와 시뮬레이션', 'NumPy ⑨ 실무 미니 프로젝트'] },
   { name: '2단계 pandas — 읽고 정제하기', goal: '실무 시간의 대부분은 정제예요. 파일을 읽고 믿을 수 있는 표로 만들어요.',
     categories: ['pandas ① 시작하기: 표 살펴보기', 'pandas ② 열·행 고르기와 조건', '파일 불러오기·저장 (pandas)', 'pandas ③ 결측치 다루기', 'pandas ④ 중복·자료형·값 바꾸기', 'pandas ⑤ 텍스트 정제 ① .str 기본', 'pandas ⑥ 텍스트 정제 ② 정규식', 'pandas ⑦ 날짜·시간 정제', 'pandas ⑧ 프로젝트 ① 고객 명단 정리 (단계별)', 'pandas 종합 연습 (정제)'] },
-  { name: '3단계 합치고 요약하기', goal: '여러 표를 하나로 묶고 질문에 답하는 요약표를 만들어요.',
-    categories: ['pandas apply·lambda', 'pandas 합치기 ① merge 기본', 'pandas 합치기 ② 조인 종류와 함정', 'pandas 피벗·기간 집계', 'pandas 종합 연습 (분석)', 'pandas 합치기 ③ 매출 분석 프로젝트'] },
+  { name: '3단계 합치고 요약하기', goal: '여러 표를 하나로 묶고 질문에 답하는 요약표를 만들어요. 뒤쪽 실무 단원에서 매일 쓰는 코드를 손에 익혀요.',
+    categories: ['pandas apply·lambda', 'pandas 합치기 ① merge 기본', 'pandas 합치기 ② 조인 종류와 함정', 'pandas 피벗·기간 집계', 'pandas 종합 연습 (분석)', 'pandas 합치기 ③ 매출 분석 프로젝트', 'pandas 실무 ① 조회·메서드 체이닝', 'pandas 실무 ② 순위·이전 값·누적', 'pandas 실무 ③ 시계열', 'pandas 실무 ④ 모양 바꾸기·구간', 'pandas 실무 ⑤ 검수와 큰 데이터', 'pandas 실무 ⑥ 프로젝트: RFM·코호트·퍼널'] },
   { name: '4단계 데이터 가져오기 — SQL·JSON·HTML', goal: '실제 데이터는 CSV로만 오지 않아요. DB, API 응답, 웹 페이지에서 표를 만들어요.',
     categories: ['파이썬에서 SQL 쓰기 (sqlite3)', 'JSON·HTML·로그 다루기'] },
   { name: '5단계 시각화와 탐색 (EDA)', goal: '모델보다 먼저 그려 봐요. 데이터가 하는 이야기를 찾고 전달해요.',
@@ -17,11 +17,11 @@ const DS_STAGES = [
   { name: '8단계 회귀분석', goal: '회귀 교재 순서대로 단순회귀부터 진단, 변수 선택, 로지스틱까지. R 탭에도 같은 문제가 있어요.',
     categories: ['회귀 ① 산점도와 상관', '회귀 ② 단순회귀', '회귀 ③ 다중회귀', '회귀 ④ 진단: 잔차와 영향점', '회귀 ⑤ 범주형 변수', '회귀 ⑥ 변수 변환', '회귀 ⑦ 가중최소제곱과 자기상관', '회귀 ⑧ 다중공선성과 변수 선택', '회귀 ⑨ 로지스틱 회귀', 'statsmodels로 회귀분석', '파이썬 통계 ⑥ 회귀분석', '회귀 ⑩ 프로젝트: 집값 모형', '파이썬 통계 프로젝트 ① 업소 분석 (과제2 따라 하기)'] },
   { name: '9단계 머신러닝', goal: '원리를 손으로 계산해 본 뒤, scikit-learn으로 실무 방식대로 만들어요.',
-    categories: ['ML ① 머신러닝 기본기', 'ML ② 기본 지도 학습 알고리즘', 'scikit-learn 실전 ① 전처리와 파이프라인', 'ML ③ 모델 평가와 튜닝', 'scikit-learn 실전 ② 평가와 튜닝', 'ML ④ 결정 트리와 앙상블', '머신러닝 종합 연습', 'ML ⑤ 클러스터링', 'ML ⑥ 차원 축소 (PCA)', 'ML ⑦ 추천 시스템'] },
+    categories: ['ML ① 머신러닝 기본기', 'ML ② 기본 지도 학습 알고리즘', 'scikit-learn 실전 ① 전처리와 파이프라인', 'ML ③ 모델 평가와 튜닝', 'scikit-learn 실전 ② 평가와 튜닝', 'scikit-learn 실전 ③ 평가 깊게 보기', 'scikit-learn 실전 ④ 전처리·특성 만들기', 'ML ④ 결정 트리와 앙상블', '머신러닝 종합 연습', 'ML ⑤ 클러스터링', 'scikit-learn 실전 ⑤ 모델 선택·해석·운영', 'ML ⑥ 차원 축소 (PCA)', 'ML ⑦ 추천 시스템'] },
   { name: '10단계 종합 프로젝트', goal: 'SQL → 정제 → 그래프 → 검정 → 모델 → 제안까지 혼자 끝내 봐요.',
     categories: ['종합 프로젝트: 고객 이탈 예측'] },
-  { name: '11단계 딥러닝 (심화·선택)', goal: '분석가로 시작한다면 나중에 해도 돼요.',
-    categories: ['딥러닝 기초 계산', 'DL ① 딥러닝 기본기', 'DL ② 대표 딥러닝 네트워크 (CNN·RNN·어텐션)', 'DL ③ TensorFlow 기초 (텐서·층·모델)', 'DL ④ PyTorch 기초 (autograd·학습 루프)'] },
+  { name: '11단계 딥러닝 (심화·선택)', goal: '원리를 직접 만들어 본 뒤, PyTorch·Keras 문법을 손에 익혀요. 분석가로 시작한다면 나중에 해도 돼요.',
+    categories: ['딥러닝 기초 계산', 'DL ① 딥러닝 기본기', 'DL ② 대표 딥러닝 네트워크 (CNN·RNN·어텐션)', 'DL ③ TensorFlow 기초 (텐서·층·모델)', 'DL ④ PyTorch 기초 (autograd·학습 루프)', 'PyTorch 실전 ① 텐서와 자동 미분', 'PyTorch 실전 ② 모델과 학습 루프', 'PyTorch 실전 ③ 실무 습관', 'TensorFlow 실전 ① 텐서와 GradientTape', 'TensorFlow 실전 ② Keras로 모델 만들기'] },
 ];
 
 export const TRACKS = [
