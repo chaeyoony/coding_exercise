@@ -23,7 +23,7 @@ async function attempt(id, code, btn, pg = page) {
 }
 const sol = id => JSON.parse(fs.readFileSync(`site/problems/${id}.json`, 'utf8')).solution;
 
-const QUEUE = ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647', 'ds-1003', 'ds-1021', 'ds-1034', 'ds-1049', 'ds-1055', 'ds-1132', 'r-1116', 'r-1103', 'ds-1206', 'ds-1262', 'ds-1311', 'ds-1366', 'ds-1385'];
+const QUEUE = ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647', 'ds-1003', 'ds-1021', 'ds-1034', 'ds-1049', 'ds-1055', 'ds-1132', 'r-1116', 'r-1103', 'ds-1206', 'ds-1262', 'ds-1311', 'ds-1366', 'ds-1385', 'ds-1409', 'ds-1427', 'ds-1039'];
 const queueDone = Promise.all([0, 1, 2].map(async () => {
   const pg = await (await browser.newContext()).newPage();
   for (let id; (id = QUEUE.shift());) {
@@ -91,6 +91,12 @@ check('따라가기: 단계가 기록됨', /\d+ \/ \d+ 단계/.test(await page.l
 for (let k = 0; k < 12; k++) await page.click('[data-a=next]');
 check('따라가기: 함수 프레임과 기억하는 값(🔗)이 보임', (await page.locator('.tr-fr').innerText()).includes('🔗'));
 check('따라가기: 도식에서 지금 실행 중인 칸이 표시됨', (await page.locator('svg.flow .fl-n.run').count()) >= 1 && (await page.locator('svg.flow .fl-n.seen').count()) >= 1);
+// 입문 튜토리얼: 빈칸을 안 채우면 오류 대신 안내가 나온다
+await page.goto(base + 'p/ds-1401');
+await page.waitForSelector('#code');
+await page.click('#submit');
+await page.waitForFunction(() => /status bad/.test(document.getElementById('result').innerHTML));
+check('튜토리얼: 남은 빈칸을 알려 줌', (await page.innerText('#result')).includes('빈칸(____)이 1개'), await page.innerText('#result'));
 // 연습용 엔진(torch)도 따라가기에서 돌아간다
 await page.goto(base + 'p/ds-1365');
 await page.waitForSelector('#code');

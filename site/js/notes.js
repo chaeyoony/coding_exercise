@@ -851,6 +851,30 @@ z = (x - x.mean()) / x.std()  # z-점수(표준화)
 np.corrcoef(x, y)[0, 1]       # 상관계수
 se = x.std(ddof=1) / np.sqrt(len(x))     # 표준오차</pre>
 <ul><li>표본이 작거나 모분산을 모르면 신뢰구간에 <b>t 분포</b>를 써요: 평균 ± t임계값 × 표준오차.</li><li>상관계수 r은 −1~1, r²는 설명되는 변동의 비율이에요.</li></ul>`),
+  n('ds-ml-intro', 'ds', '머신러닝 첫걸음 (scikit-learn 입문)', `
+<p>머신러닝은 <b>지난 기록에서 규칙을 찾아 모르는 값을 맞히는 일</b>이에요. 아래 다섯 단계만 외우면 어떤 모델이든 쓸 수 있어요.</p>
+<h3>다섯 단계</h3>
+<pre class="out">X = df[["hours", "absences"]]     # 1. 단서 (대괄호 두 겹)
+y = df["score"]                   #    맞힐 답 (한 겹)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0)   # 2. 학습용·시험용 나누기
+model = LinearRegression()        # 3. 모델 만들기
+model.fit(X_train, y_train)       # 4. 배우게 하기
+pred = model.predict(X_test)      # 5. 맞히기
+mean_absolute_error(y_test, pred) #    채점은 시험용으로</pre>
+<h3>회귀와 분류</h3>
+<table class="t"><thead><tr><th></th><th>회귀</th><th>분류</th></tr></thead><tbody>
+<tr><td>맞힐 답</td><td>숫자 (점수, 가격)</td><td>종류 (합격/불합격)</td></tr>
+<tr><td>기본 모델</td><td><code>LinearRegression</code></td><td><code>LogisticRegression</code></td></tr>
+<tr><td>채점</td><td>MAE: 평균 몇이나 틀렸나 (작을수록 좋음)</td><td>정확도: 맞힌 비율 (클수록 좋음)</td></tr>
+</tbody></table>
+<h3>자주 나는 오류</h3>
+<table class="t"><thead><tr><th>오류 글</th><th>뜻</th></tr></thead><tbody>
+<tr><td><code>Expected 2D array, got 1D array</code></td><td>X 에 대괄호를 한 겹만 썼어요 → <code>df[["hours"]]</code></td></tr>
+<tr><td><code>This ... instance is not fitted yet</code></td><td><code>fit</code> 을 하기 전에 <code>predict</code> 했어요</td></tr>
+<tr><td><code>Input X contains NaN</code></td><td>빈 값이 있어요. 채우거나 빼야 해요</td></tr>
+<tr><td><code>could not convert string to float</code></td><td>단서에 글자 열이 있어요. 숫자로 바꿔야 해요</td></tr>
+</tbody></table>`),
   n('ds-ml', 'ds', '머신러닝 개념과 scikit-learn', `
 <h3>기본 흐름</h3>
 <pre class="out">from sklearn.model_selection import train_test_split
@@ -1871,6 +1895,12 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "ML 입문 ① 단서(X)와 답(y) 나누기": ["ds-ml-intro"],
+  "ML 입문 ② 첫 모델: fit 과 predict": ["ds-ml-intro"],
+  "ML 입문 ③ 나누고 채점하기": ["ds-ml-intro"],
+  "ML 입문 ④ 숫자 맞히기 vs 종류 맞히기": ["ds-ml-intro"],
+  "ML 입문 ⑤ 모델 바꿔 끼우기": ["ds-ml-intro"],
+  "ML 입문 ⑥ 처음부터 끝까지 프로젝트": ["ds-ml-intro"],
   "NumPy ⑥ 조건으로 값 바꾸기 (where·select)": ["ds-numpy-work","ds-numpy"],
   "NumPy ⑦ 정렬·고유값·누적": ["ds-numpy-work","ds-numpy"],
   "NumPy ⑧ 난수와 시뮬레이션": ["ds-numpy-work","ds-numpy"],
@@ -1915,7 +1945,7 @@ export const CATEGORY_NOTES = {
   "EDA 프로젝트: 이탈 고객 들여다보기": ["ds-seaborn"],
   "statsmodels로 회귀분석": ["ds-statsmodels"],
   "A/B 테스트": ["ds-statsmodels"],
-  "scikit-learn 실전 ① 전처리와 파이프라인": ["ds-sklearn"],
+  "scikit-learn 실전 ① 전처리와 파이프라인": ["ds-ml-intro","ds-sklearn"],
   "scikit-learn 실전 ② 평가와 튜닝": ["ds-sklearn"],
   "종합 프로젝트: 고객 이탈 예측": ["ds-sklearn"],
   "pandas 합치기 ① merge 기본": ["ds-merge"],

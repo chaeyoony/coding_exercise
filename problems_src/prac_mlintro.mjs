@@ -1,0 +1,97 @@
+// ML 입문 ①~⑥: scikit-learn 을 처음 쓰는 사람용 튜토리얼. 한 문제에 새로운 것은 하나만.
+// 코드 안의 {{정답}} 은 처음 코드에서 빈칸 ____ 이 되고, {{정답||안내}} 는 안내 글로 바뀐다.
+const M1 = 'ML 입문 ① 단서(X)와 답(y) 나누기', M2 = 'ML 입문 ② 첫 모델: fit 과 predict', M3 = 'ML 입문 ③ 나누고 채점하기', M4 = 'ML 입문 ④ 숫자 맞히기 vs 종류 맞히기', M5 = 'ML 입문 ⑤ 모델 바꿔 끼우기', M6 = 'ML 입문 ⑥ 처음부터 끝까지 프로젝트';
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const BL = /\{\{([\s\S]*?)(?:\|\|([\s\S]*?))?\}\}/g;
+const HOW = '<p class="muted">빈칸 <code>____</code> 을 지우고 알맞은 코드를 채우세요. 나머지는 그대로 두면 돼요.</p>';
+const DATA = {
+  exam_scores: '<p class="muted">학생 160명 표 <code>exam_scores</code>: <code>hours</code>(하루 공부 시간), <code>absences</code>(결석 수), <code>score</code>(시험 점수), <code>passed</code>(합격 1, 불합격 0). 가상 데이터예요.</p>',
+  reg_house: '<p class="muted">집 80채 표 <code>reg_house</code>: <code>price</code>(집값), <code>area</code>(면적), <code>rooms</code>(방 수), <code>floor</code>(층), <code>age</code>(지은 지 몇 년), <code>dist</code>(역까지 거리), <code>parking</code>(주차 대수). 가상 데이터예요.</p>',
+  churn_customers: '<p class="muted">구독 고객 300명 표 <code>churn_customers</code>: <code>age</code>, <code>tenure_months</code>(이용 개월), <code>monthly_fee</code>(월 요금), <code>app_visits</code>(월 방문 수), <code>churned</code>(떠났으면 1) 등. 가상 데이터예요.</p>',
+};
+const q = (category, level, title, desc, code, hint, ds = 'exam_scores') => {
+  const src = 'import pandas as pd\n' + code + '\n';
+  const solution = src.replace(BL, '$1'), starter = src.replace(BL, (_, a, b) => b ?? '____');
+  const short = [...src.matchAll(BL)].filter(m => m[2] === undefined).map(m => m[1]);
+  // 힌트 2단계: 빈칸마다 앞 글자만 보여 준다. 직접 쓰는 문제는 쓸 줄의 순서를 알려 준다
+  const h2 = short.length
+    ? `<p>빈칸은 ${short.length}개예요. 앞 글자만 보여 줄게요.</p><pre class="out">${short.map((x, i) => `${i + 1}번째: ${esc(x.slice(0, Math.max(1, Math.ceil(x.length / 3))))}…  (${x.length}글자)`).join('\n')}</pre>`
+    : `<p>쓸 줄의 <b>순서</b>예요. 앞 문제들의 코드를 떠올리며 채워 보세요.</p><pre class="out">${esc([...src.matchAll(BL)].flatMap(m => m[1].split('\n')).map((l, i) => `${i + 1}. ${l.replace(/\(.*$/, '(…)').replace(/= .*?(\w+\(…\))$/, '= …$1')}`).join('\n'))}</pre>`;
+  return { track: 'ds', category, level, title, desc: (ds ? DATA[ds] : '') + desc + (short.length ? HOW : ''), hint, ordered: true, noCross: true, packages: ['pandas', 'numpy', 'scikit-learn'], ...(ds ? { datasets: [ds] } : {}),
+    starter, solution,
+    hints: [hint, h2, `<p>완성 코드예요. 읽고 이해한 뒤, 닫고 직접 다시 써 보세요.</p><pre class="out">${esc(solution)}</pre>`] };
+};
+const LR = 'from sklearn.linear_model import LinearRegression\n', TT = 'from sklearn.model_selection import train_test_split\n';
+const XY = `X = exam_scores[['hours', 'absences']]\ny = exam_scores['score']\n`;
+const SPLIT = 'X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\n';
+const XYP = `X = exam_scores[['hours', 'absences']]\ny = exam_scores['passed']\n`;
+const HOUSE = `X = reg_house[['area', 'rooms', 'floor', 'age', 'dist']]\ny = reg_house['price']\n`;
+const CH = `data = churn_customers.dropna()  # 빈 값이 있는 행은 뺐어요\nX = data[['age', 'tenure_months', 'monthly_fee', 'app_visits']]\ny = data['churned']\n`;
+
+export default [
+  // ================= ① =================
+  q(M1, 1, '무엇을 맞히고 싶은가: y', '<p>머신러닝은 <b>지난 기록에서 규칙을 찾아 모르는 값을 맞히는 일</b>이에요. 먼저 무엇을 맞힐지 정해야 해요.</p><p>학생의 <b>시험 점수</b>를 맞히고 싶어요. 그 열을 꺼내 <code>y</code> 에 담으세요. 맞힐 답은 늘 <code>y</code> 라고 불러요.</p>',
+    `\n# 맞힐 답: 시험 점수 열\ny = exam_scores[{{'score'}}]\n\nresult = y.head().to_frame()`, '<p>표에서 열 하나를 꺼낼 때는 <code>표["열이름"]</code>. 점수 열의 이름은 <code>score</code> 예요.</p>'),
+  q(M1, 1, '무엇을 보고 맞힐까: X', '<p>답을 맞히려면 <b>단서</b>가 필요해요. 단서는 늘 <code>X</code> 라고 불러요(대문자).</p><p>단서로 쓸 <code>hours</code>(공부 시간)와 <code>absences</code>(결석 수) 두 열을 꺼내세요.</p>',
+    `\n# 단서: 공부 시간, 결석 수\nX = exam_scores[{{['hours', 'absences']}}]\n\nresult = X.head()`, '<p>열을 여러 개 꺼낼 때는 이름을 <b>리스트</b>로 묶어요: <code>표[["열1", "열2"]]</code>. 바깥 대괄호는 이미 있으니 안쪽 <code>[ ]</code> 만 쓰면 돼요.</p>'),
+  q(M1, 1, '단서가 하나여도 대괄호는 두 겹', '<p>단서가 <b>하나뿐이어도</b> <code>X</code> 는 표(행과 열) 모양이어야 해요. 처음 쓰는 사람이 가장 많이 만나는 오류가 이거예요.</p><p>공부 시간만 단서로 써서 <code>X</code> 는 표 모양으로, <code>y</code>(점수)는 한 줄로 꺼내세요. 결과의 <code>모양</code> 에 2 와 1 이 나오면 성공이에요.</p>',
+    `\nX = exam_scores{{[['hours']]}}\ny = exam_scores{{['score']}}\n\nresult = pd.DataFrame({'이름': ['X', 'y'], '모양': [X.ndim, y.ndim]})`, '<p><code>표["hours"]</code> 는 한 줄(1), <code>표[["hours"]]</code> 는 열이 하나인 표(2)예요. X 는 두 겹, y 는 한 겹!</p>'),
+  q(M1, 1, '답을 알려 주는 열은 빼기', '<p>이번에는 <b>합격 여부</b>(<code>passed</code>)를 맞혀요. 그런데 합격은 <b>점수 60점 이상</b>으로 정해져요. 점수를 단서로 주면 답을 알려 주는 셈이에요.</p><p>학생 번호 <code>student_id</code>(의미 없는 번호), 점수 <code>score</code>, 답인 <code>passed</code> 를 빼고 <code>X</code> 를 만드세요. 리스트 순서는 상관없어요.</p>',
+    `\ny = exam_scores['passed']\nX = exam_scores.drop(columns={{['student_id', 'score', 'passed']}})\n\nresult = X.head()`, '<p><code>표.drop(columns=["열1", "열2"])</code>. "예측하는 순간에 이 값을 알 수 있나?"라고 물어보고, 모르는 값이면 빼요.</p>'),
+
+  // ================= ② =================
+  q(M2, 1, 'fit: 모델에게 배우게 하기', '<p>scikit-learn 의 모델은 처음에는 <b>아무것도 모르는 학생</b>이에요. <code>fit</code> 으로 단서와 답을 보여 주면 규칙을 찾아요.</p><p><code>LinearRegression</code> 은 "공부 시간이 1 늘면 점수가 몇 점 오르나" 같은 <b>직선 규칙</b>을 찾는 모델이에요. 모델에게 <code>X</code> 와 <code>y</code> 를 가르치세요.</p>',
+    `${LR}\nX = exam_scores[['hours']]\ny = exam_scores['score']\n\nmodel = LinearRegression()   # 1. 모델 만들기 (아직 아무것도 몰라요)\nmodel.{{fit(X, y)}}          # 2. 배우게 하기\n\nresult = pd.DataFrame({'배웠나요': [hasattr(model, 'coef_')]})`, '<p><code>모델.fit(단서, 답)</code>. 옷을 맞추듯(fit) 데이터에 맞춘다는 뜻이에요.</p>'),
+  q(M2, 1, 'predict: 처음 보는 학생의 점수 맞히기', '<p>배운 모델에게 새 단서를 주면 답을 말해요. 하루 2시간, 5시간, 8시간 공부한 학생 <code>new</code> 의 점수를 맞혀 보세요.</p>',
+    `${LR}\nX = exam_scores[['hours']]\ny = exam_scores['score']\nmodel = LinearRegression()\nmodel.fit(X, y)\n\nnew = pd.DataFrame({'hours': [2, 5, 8]})\npred = model.{{predict(new)}}\n\nresult = new.assign(예상점수=pred.round(1))`, '<p><code>모델.predict(새 단서)</code>. 답은 주지 않아요. 새 단서의 <b>열 이름과 순서</b>는 배울 때와 같아야 해요.</p>'),
+  q(M2, 1, '모델이 찾은 규칙 들여다보기', '<p>직선 모델은 <code>점수 = 시작값 + 기울기 × 공부 시간</code> 이라는 규칙을 배워요. 배운 값은 이름 끝에 <b>밑줄</b>이 붙은 곳에 들어 있어요.</p><p>기울기 <code>coef_</code> 와 시작값 <code>intercept_</code> 를 꺼내세요. 기울기가 "하루 1시간 더 공부하면 몇 점 높은가"예요.</p>',
+    `${LR}\nX = exam_scores[['hours']]\ny = exam_scores['score']\nmodel = LinearRegression()\nmodel.fit(X, y)\n\nslope = model.{{coef_}}[0]\nstart = model.{{intercept_}}\n\nresult = pd.DataFrame({'기울기': [round(slope, 2)], '시작값': [round(start, 2)]})`, '<p><code>coef_</code> 는 단서마다 하나씩이라 리스트처럼 들어 있어서 <code>[0]</code> 으로 첫 번째를 꺼내요. <code>intercept_</code> 는 값 하나예요.</p>'),
+  q(M2, 1, '단서를 하나 더 주기', '<p>공부 시간에 <b>결석 수</b>까지 단서로 주세요. 바뀌는 건 <code>X</code> 뿐이고 나머지 코드는 <b>그대로</b>예요.</p><p><code>hours</code>, <code>absences</code> 순서로 넣으세요. 똑같이 5시간 공부해도 결석이 많으면 예상 점수가 어떻게 달라지는지 보세요.</p>',
+    `${LR}\nX = exam_scores[{{['hours', 'absences']}}]\ny = exam_scores['score']\nmodel = LinearRegression()\nmodel.fit(X, y)\n\nnew = pd.DataFrame({'hours': [5, 5], 'absences': [0, 6]})\nresult = new.assign(예상점수=model.predict(new).round(1))`, '<p>열 이름 두 개를 리스트로: <code>["hours", "absences"]</code></p>'),
+  q(M2, 2, '네 줄을 직접 써 보기', '<p>이제 빈칸 없이 직접 써요. <code>hours</code>, <code>absences</code> 를 보고 <code>score</code> 를 맞히는 <code>LinearRegression</code> 을 만들고, <code>new</code> 의 예측을 <code>pred</code> 에 담으세요.</p><p class="muted">순서: X 와 y 준비 → 모델 만들기 → 배우게 하기 → 맞히기</p>',
+    `${LR}\nnew = pd.DataFrame({'hours': [1, 4, 7], 'absences': [5, 2, 0]})\n\n{{X = exam_scores[['hours', 'absences']]\ny = exam_scores['score']\nmodel = LinearRegression()\nmodel.fit(X, y)\npred = model.predict(new)||# 여기에 직접 써 보세요\n}}\n\nresult = new.assign(예상점수=pred.round(1))`, '<p>어떤 모델이든 <code>모델 = 이름()</code> → <code>모델.fit(X, y)</code> → <code>모델.predict(새 단서)</code>. 이 세 줄이 scikit-learn 의 절반이에요.</p>'),
+
+  // ================= ③ =================
+  q(M3, 1, '시험 문제는 숨겨 두기: train_test_split', '<p>연습 문제의 답을 외운 학생이 진짜 잘하는지는 <b>처음 보는 문제</b>로 확인해야 해요. 모델도 똑같아요. 그래서 데이터를 <b>학습용</b>과 <b>시험용</b>으로 나눠요.</p><p>시험용이 <b>25%</b>가 되도록 나누세요. <code>random_state=0</code> 은 "섞는 방법을 고정해 늘 같은 결과가 나오게" 하는 번호예요.</p>',
+    `${TT}\n${XY}\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size={{0.25}}, random_state=0)\n\nresult = pd.DataFrame({'쓰임': ['학습용', '시험용'], '학생수': [len(X_train), len(X_test)]})`, '<p><code>test_size</code> 에는 비율을 소수로 적어요. 25% 는 <code>0.25</code>. 결과는 X 학습, X 시험, y 학습, y 시험 <b>순서로 네 개</b>예요.</p>'),
+  q(M3, 1, '학습용으로 배우고, 시험용으로 맞히기', '<p>배울 때는 <b>학습용만</b>, 맞힐 때는 <b>시험용 단서만</b> 써요. 빈칸 세 곳에 알맞은 이름을 넣으세요.</p><p>결과에서 진짜 점수와 예상 점수를 나란히 볼 수 있어요.</p>',
+    `${TT}${LR}\n${XY}${SPLIT}\nmodel = LinearRegression()\nmodel.fit({{X_train}}, {{y_train}})\npred = model.predict({{X_test}})\n\nresult = pd.DataFrame({'진짜': y_test.values[:5], '예상': pred[:5].round(1)})`, '<p>train 은 학습용, test 는 시험용이에요. <code>fit</code> 에는 train 두 개, <code>predict</code> 에는 <code>X_test</code>. 시험용 답 <code>y_test</code> 는 채점할 때만 꺼내요.</p>'),
+  q(M3, 1, '평균 몇 점이나 틀렸나: MAE', '<p>예상이 진짜와 <b>평균 몇 점 차이</b>인지 재면 채점이 돼요. 이 점수를 MAE(평균 절대 오차)라고 해요. <b>작을수록</b> 좋아요.</p><p><code>mean_absolute_error</code> 에 진짜 답과 예상을 차례로 넣으세요.</p>',
+    `${TT}${LR}from sklearn.metrics import mean_absolute_error\n\n${XY}${SPLIT}model = LinearRegression()\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\n\nmae = mean_absolute_error({{y_test}}, {{pred}})\n\nresult = pd.DataFrame({'MAE': [round(mae, 2)]})`, '<p><code>mean_absolute_error(진짜 답, 예상)</code>. 시험용의 진짜 답은 <code>y_test</code> 예요.</p>'),
+  q(M3, 1, '이 점수, 좋은 걸까? 찍기와 비교하기', '<p>MAE 만 보면 좋은지 나쁜지 알 수 없어요. <b>아무 단서도 안 보고 평균으로 찍는 것</b>과 비교해야 해요.</p><p>모두에게 <b>학습용 점수의 평균</b>을 말하는 찍기 예상을 만들어 비교하세요.</p>',
+    `${TT}${LR}from sklearn.metrics import mean_absolute_error\n\n${XY}${SPLIT}model = LinearRegression()\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\n\n# 찍기: 모든 학생에게 똑같이 '학습용 점수의 평균'을 말한다\nguess = [{{y_train.mean()}}] * len(y_test)\n\nresult = pd.DataFrame({\n    '방법': ['평균으로 찍기', '직선 모델'],\n    'MAE': [round(mean_absolute_error(y_test, guess), 2), round(mean_absolute_error(y_test, pred), 2)],\n})`, '<p>평균은 <code>.mean()</code>. 시험용 답은 아직 모르는 척해야 하니 <code>y_train</code> 의 평균을 써요. 찍기보다 못한 모델은 쓸모가 없어요.</p>'),
+  q(M3, 2, '답을 외운 모델 들통내기', '<p><code>DecisionTreeRegressor</code> 는 제한을 안 두면 <b>학습용 답을 거의 외워 버려요</b>. 학습용으로 채점하면 아주 잘하는 것처럼 보이지만, 시험용에서 들통나요.</p><p>같은 모델을 학습용과 시험용으로 각각 채점하세요. 이 차이가 큰 상태를 <b>과대적합</b>이라고 해요.</p>',
+    `${TT}from sklearn.tree import DecisionTreeRegressor\nfrom sklearn.metrics import mean_absolute_error\n\n${XY}${SPLIT}model = DecisionTreeRegressor(random_state=0)\nmodel.fit(X_train, y_train)\n\ntrain_mae = mean_absolute_error(y_train, model.predict({{X_train}}))\ntest_mae = mean_absolute_error({{y_test}}, model.predict({{X_test}}))\n\nresult = pd.DataFrame({'채점': ['학습용', '시험용'], 'MAE': [round(train_mae, 2), round(test_mae, 2)]})`, '<p>같은 쪽끼리 짝을 맞춰요: 학습용 답은 학습용 단서의 예상과, 시험용 답은 시험용 단서의 예상과. 그래서 <b>성적은 늘 시험용으로</b> 말해요.</p>'),
+
+  // ================= ④ =================
+  q(M4, 1, '회귀일까, 분류일까?', '<p>맞힐 답이 <b>숫자의 크기</b>(점수, 가격)면 <b>회귀</b>, <b>정해진 종류 중 하나</b>(합격/불합격)면 <b>분류</b>예요.</p><p>네 질문이 각각 어느 쪽인지 <code>"회귀"</code>, <code>"분류"</code> 로 순서대로 적으세요.</p>',
+    `\nquestions = ['내일 매출은 얼마일까', '이 메일은 스팸일까', '이 고객은 떠날까', '이 집은 얼마일까']\nkinds = {{['회귀', '분류', '분류', '회귀']}}\n\nresult = pd.DataFrame({'질문': questions, '종류': kinds})`, '<p>네 개를 리스트로 적어요: <code>["회귀", ...]</code>. "얼마"를 물으면 회귀, "맞나/아니나"를 물으면 분류예요.</p>', null),
+  q(M4, 1, '합격할까? 분류 모델 써 보기', '<p>답이 합격/불합격이면 분류 모델을 써요. 가장 기본은 <code>LogisticRegression</code> 이에요. 이름에 회귀가 들어 있지만 <b>분류</b> 모델이에요.</p><p>모델 이름만 바뀌고 <code>fit</code>, <code>predict</code> 는 똑같아요.</p>',
+    `from sklearn.linear_model import LogisticRegression\n\n${XYP}\nmodel = {{LogisticRegression()}}\nmodel.fit(X, y)\n\nnew = pd.DataFrame({'hours': [1, 4, 7], 'absences': [3, 3, 3]})\nresult = new.assign(예상=model.{{predict(new)}})`, '<p>첫 빈칸은 <code>모델이름()</code> 으로 새 모델 만들기(괄호 필요), 둘째는 새 단서로 맞히기.</p>'),
+  q(M4, 1, '몇 % 확률로 합격할까: predict_proba', '<p>합격/불합격만 말하는 것보다 <b>"합격할 확률 83%"</b>가 더 쓸모 있을 때가 많아요. 분류 모델은 <code>predict_proba</code> 로 확률을 알려 줘요.</p>',
+    `from sklearn.linear_model import LogisticRegression\n\n${XYP}model = LogisticRegression()\nmodel.fit(X, y)\n\nnew = pd.DataFrame({'hours': [1, 4, 7], 'absences': [3, 3, 3]})\nproba = model.{{predict_proba(new)}}   # 열 0 = 불합격 확률, 열 1 = 합격 확률\n\nresult = new.assign(합격확률=proba[:, {{1}}].round(2))`, '<p><code>모델.predict_proba(새 단서)</code> 는 행마다 [0일 확률, 1일 확률]을 줘요. 합격(1)의 확률은 <b>1번 열</b>이에요.</p>'),
+  q(M4, 1, '몇 명이나 맞혔나: 정확도', '<p>분류는 "몇 점 차이"가 아니라 <b>맞힌 비율</b>로 채점해요. 이걸 <b>정확도</b>라고 해요. 1 이면 모두 맞힌 거예요.</p><p><code>accuracy_score</code> 에 진짜 답과 예상을 차례로 넣으세요.</p>',
+    `${TT}from sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import accuracy_score\n\n${XYP}${SPLIT}model = LogisticRegression()\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\n\nacc = accuracy_score({{y_test, pred}})\n\nresult = pd.DataFrame({'시험용 학생수': [len(y_test)], '정확도': [round(acc, 3)]})`, '<p><code>accuracy_score(진짜 답, 예상)</code>. MAE 를 잴 때와 넣는 순서가 같아요.</p>'),
+  q(M4, 2, '어떤 실수를 했나 표로 보기', '<p>정확도가 같아도 실수의 종류는 다를 수 있어요. <b>합격할 학생을 떨어진다고 한 것</b>과 <b>떨어질 학생을 붙는다고 한 것</b>은 달라요.</p><p><code>pd.crosstab</code> 으로 진짜(행)와 예상(열)의 조합마다 몇 명인지 세세요. 이런 표를 <b>혼동행렬</b>이라고 해요.</p>',
+    `${TT}from sklearn.linear_model import LogisticRegression\n\n${XYP}${SPLIT}model = LogisticRegression()\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\n\ntable = pd.crosstab({{y_test}}, {{pred}})\n\nresult = pd.DataFrame({'진짜': ['불합격', '합격'], '불합격이라고 예상': table[0].values, '합격이라고 예상': table[1].values})`, '<p><code>pd.crosstab(행에 놓을 값, 열에 놓을 값)</code>. 왼쪽 위와 오른쪽 아래가 맞힌 학생 수예요.</p>'),
+
+  // ================= ⑤ =================
+  q(M5, 1, '모델만 바꾸기: 결정 트리', '<p><code>DecisionTreeClassifier</code> 는 "공부 시간이 3시간보다 적나?" 같은 <b>질문을 이어 가며</b> 답을 정하는 모델이에요. <code>max_depth</code> 는 질문을 몇 번까지 할지예요.</p><p>질문을 <b>2번</b>까지만 하는 트리를 만드세요. <code>random_state=0</code> 도 함께 넣으세요. 나머지 코드는 그대로예요.</p>',
+    `${TT}from sklearn.tree import DecisionTreeClassifier\nfrom sklearn.metrics import accuracy_score\n\n${XYP}${SPLIT}\nmodel = DecisionTreeClassifier({{max_depth=2, random_state=0}})\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\n\nresult = pd.DataFrame({'정확도': [round(accuracy_score(y_test, pred), 3)]})`, '<p>모델의 설정은 만들 때 괄호 안에 <code>이름=값</code> 으로, 쉼표로 이어 써요: <code>max_depth=2, random_state=0</code></p>'),
+  q(M5, 2, '세 모델을 한 번에 비교하기', '<p>모든 모델의 사용법이 같으니 <code>for</code> 로 돌리면 한 번에 비교할 수 있어요. 반복문 안의 두 빈칸을 채우세요.</p><p class="muted"><code>KNeighborsClassifier</code> 는 <b>가장 비슷한 5명</b>을 찾아 다수결로 정하는 모델이에요.</p>',
+    `${TT}from sklearn.linear_model import LogisticRegression\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import accuracy_score\n\n${XYP}${SPLIT}\nmodels = {\n    '로지스틱': LogisticRegression(),\n    '결정 트리': DecisionTreeClassifier(max_depth=2, random_state=0),\n    '가까운 이웃': KNeighborsClassifier(n_neighbors=5),\n}\nrows = []\nfor name, model in models.items():\n    model.{{fit(X_train, y_train)}}\n    pred = model.{{predict(X_test)}}\n    rows.append({'모델': name, '정확도': round(accuracy_score(y_test, pred), 3)})\n\nresult = pd.DataFrame(rows)`, '<p>모델이 무엇이든 배우기는 <code>fit(X_train, y_train)</code>, 맞히기는 <code>predict(X_test)</code>. 시험용이 40명뿐이라 한두 명 차이로 순위가 바뀔 수 있어요.</p>'),
+  q(M5, 2, '질문을 많이 할수록 좋을까', '<p>트리의 질문 횟수를 1, 2, 4, 8, 16 으로 늘리며 학습용과 시험용 정확도를 비교하세요. 이번에는 고객이 떠날지(<code>churned</code>)를 맞혀요.</p><p>학습용은 계속 오르는데 시험용은 어떤가요?</p>',
+    `${TT}from sklearn.tree import DecisionTreeClassifier\n\n${CH}${SPLIT}\nrows = []\nfor d in [1, 2, 4, 8, 16]:\n    model = DecisionTreeClassifier(max_depth={{d}}, random_state=0)\n    model.fit(X_train, y_train)\n    rows.append({'질문횟수': d,\n                 '학습용': round(model.score({{X_train, y_train}}), 3),\n                 '시험용': round(model.score({{X_test, y_test}}), 3)})\n\nresult = pd.DataFrame(rows)`, '<p><code>모델.score(단서, 답)</code> 은 맞히기와 정확도 계산을 한 번에 해 줘요. 학습용만 좋아지면 외우고 있는 거예요. 설정은 시험용 성적이 아니라 뒤에서 배울 <b>교차검증</b>으로 고르는 게 정석이에요.</p>', 'churn_customers'),
+
+  // ================= ⑥ =================
+  q(M6, 1, '집값 1단계: 단서와 답 정하기', '<p>이제 새 데이터로 처음부터 끝까지 해 봐요. 목표는 <b>집값 맞히기</b>예요.</p><p>답은 <code>price</code>, 단서는 <code>area, rooms, floor, age, dist</code> 를 이 순서로 고르세요.</p>',
+    `\nX = {{reg_house[['area', 'rooms', 'floor', 'age', 'dist']]}}\ny = {{reg_house['price']}}\n\nresult = X.assign(답=y).head()`, '<p>단서는 대괄호 두 겹, 답은 한 겹. 집값은 "얼마"니까 회귀예요.</p>', 'reg_house'),
+  q(M6, 2, '집값 2단계: 나누고 배우기', '<p>시험용 25%, <code>random_state=0</code> 으로 나누고(변수 이름: <code>X_train, X_test, y_train, y_test</code>), <code>LinearRegression</code> 을 <code>model</code> 로 만들어 학습용으로 배우게 하세요.</p><p>결과에는 단서마다 배운 기울기가 나와요. 어떤 단서가 집값을 올리고 내리는지 보세요.</p>',
+    `${TT}${LR}\n${HOUSE}\n{{${SPLIT}model = LinearRegression()\nmodel.fit(X_train, y_train)||# 여기에 직접 써 보세요 (3줄)\n}}\n\nresult = pd.DataFrame({'단서': X.columns, '기울기': model.coef_.round(2)})`, '<p><code>train_test_split(X, y, test_size=0.25, random_state=0)</code> → 모델 만들기 → <code>fit</code>. 단위가 서로 달라서 기울기 크기만으로 중요한 순서를 정할 수는 없어요.</p>', 'reg_house'),
+  q(M6, 2, '집값 3단계: 채점하고 찍기와 비교하기', '<p>시험용 예상을 <code>pred</code>, 학습용 집값 평균으로 찍은 예상을 <code>guess</code> 에 담으세요.</p><p>모델의 MAE 가 찍기보다 얼마나 작은가요?</p>',
+    `${TT}${LR}from sklearn.metrics import mean_absolute_error\n\n${HOUSE}${SPLIT}model = LinearRegression()\nmodel.fit(X_train, y_train)\n\n{{pred = model.predict(X_test)\nguess = [y_train.mean()] * len(y_test)||# 여기에 직접 써 보세요 (2줄)\n}}\n\nresult = pd.DataFrame({\n    '방법': ['평균으로 찍기', '직선 모델'],\n    'MAE': [round(mean_absolute_error(y_test, guess), 1), round(mean_absolute_error(y_test, pred), 1)],\n})`, '<p>찍기는 같은 값을 시험용 집 수만큼 늘어놓은 리스트예요: <code>[평균] * len(y_test)</code></p>', 'reg_house'),
+  q(M6, 2, '집값 4단계: 새 집에 써 보기', '<p>검증이 끝났으니 실제로 써 봐요. 새 집 두 채 <code>new_house</code> 의 예상 가격을 <code>price</code> 에 담으세요.</p><p class="muted">두 집은 면적만 달라요. 학습한 집들과 너무 다른 집(예: 면적 1,000)에는 예상을 믿으면 안 돼요.</p>',
+    `${TT}${LR}\n${HOUSE}${SPLIT}model = LinearRegression()\nmodel.fit(X_train, y_train)\n\nnew_house = pd.DataFrame({'area': [60, 100], 'rooms': [3, 3], 'floor': [5, 5], 'age': [10, 10], 'dist': [1.0, 1.0]})\n{{price = model.predict(new_house)||# 여기에 직접 써 보세요 (1줄)\n}}\n\nresult = new_house.assign(예상가격=price.round(0))`, '<p>새 데이터에는 <code>fit</code> 을 다시 하지 않아요. 이미 배운 모델로 <code>predict</code> 만!</p>', 'reg_house'),
+  q(M6, 3, '혼자서 끝까지: 이 고객은 떠날까', '<p>이번에는 거의 다 직접 써요. 준비된 <code>X, y</code> 로</p><ol><li>시험용 25%, <code>random_state=0</code> 으로 나누기</li><li><code>LogisticRegression(max_iter=1000)</code> 을 <code>model</code> 로 만들어 배우게 하기</li><li>시험용 예상을 <code>pred</code> 에 담기</li></ol><p>결과를 <b>"모두 안 떠난다고 찍기"</b>와 비교해 보세요. 정확도는 오히려 찍기가 조금 높지만, 찍기는 떠날 고객을 <b>한 명도</b> 못 찾아요. 그래서 정확도만 보면 안 돼요. 뒤의 <b>실전 ②</b>에서 더 배워요.</p>',
+    `${TT}from sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import accuracy_score\n\n${CH}\n{{${SPLIT}model = LogisticRegression(max_iter=1000)\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)||# 여기에 직접 써 보세요 (4줄)\n}}\n\nresult = pd.DataFrame({\n    '방법': ['모두 안 떠난다고 찍기', '로지스틱 모델'],\n    '정확도': [round((y_test == 0).mean(), 3), round(accuracy_score(y_test, pred), 3)],\n    '찾아낸 이탈 고객': [0, int(((y_test == 1) & (pred == 1)).sum())],\n})`, '<p>나누기 → 모델 만들기 → <code>fit(X_train, y_train)</code> → <code>predict(X_test)</code>. 집값 때와 모델 이름만 다르고 순서는 같아요. <code>max_iter=1000</code> 은 규칙을 찾는 연습을 넉넉히 하게 하는 설정이에요.</p>', 'churn_customers'),
+];

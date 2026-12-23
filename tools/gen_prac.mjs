@@ -49,3 +49,13 @@ for (let i = 0; i < 731; i++) {
   if (u() > 0.03) daily.push([day(t), visitors, sales]);
 }
 w('daily_sales', ['date', 'visitors', 'sales'], daily);
+
+// 머신러닝 입문용: 하루 공부 시간·결석 수 → 시험 점수, 합격(60점 이상)
+s = 77; for (let i = 0; i < 20; i++) u();
+const ex = [];
+for (let i = 1; i <= 160; i++) {
+  const hours = Math.round((0.5 + 7.5 * u()) * 2) / 2, absences = Math.floor(u() * 8);
+  const score = Math.max(0, Math.min(100, Math.round(38 + 7 * hours - 2 * absences + 6 * n())));
+  ex.push([i, hours, absences, score, score >= 60 ? 1 : 0]);
+}
+w('exam_scores', ['student_id', 'hours', 'absences', 'score', 'passed'], ex);

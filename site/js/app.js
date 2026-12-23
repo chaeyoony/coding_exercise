@@ -788,6 +788,11 @@ async function judge(p, eng, code, submit, $res, setStatus) {
       : `<div class="status bad">아직 달라요. 줄 수, 띄어쓰기, 따옴표·괄호까지 실제 출력과 똑같이 적어야 해요.\n코드를 한 줄씩 다시 따라가 보세요. 막히면 "힌트 보기"나 "코드 실행해서 확인"을 써 보세요.</div>`;
     return;
   }
+  const blanks = (p.starter || '').includes('____') ? (code.match(/____/g) || []).length : 0;
+  if (blanks) {
+    $res.innerHTML = `<div class="status bad">아직 안 채운 빈칸(____)이 ${blanks}개 있어요. 빈칸을 지우고 코드를 채운 뒤 다시 눌러 주세요.</div>`;
+    return;
+  }
   const datasets = {};
   for (const n of p.datasets || []) datasets[n] = await loadCsv(n);
   const base = { code, datasets, packages: p.packages || [], setup: p.setup || '' };
