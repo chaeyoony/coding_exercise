@@ -228,3 +228,16 @@ img.chart { display: block; max-width: 100%; height: auto; border: 1px solid #88
 .stage h2 { margin: 0; font-size: 1.15rem; }
 .stage p { margin: .15rem 0 0; font-size: .9rem; }
 .resetrec { padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 400; color: var(--muted); vertical-align: middle; }
+.catrow { margin-top: .35rem; font-size: .9rem; }
+.goaldlg { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card, var(--bg)); color: var(--text); }
+.goaldlg::backdrop { background: rgb(0 0 0 / .45); }
+.goaldlg h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.goaldlg p { margin: 0 0 12px; font-size: .9rem; }
+.gline { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 10px 0; }
+.gline input { width: 5.5em; font: inherit; font-size: 16px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); color: var(--text); }
+.gcats { max-height: 38dvh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.gcats label { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; cursor: pointer; }
+.gcats label > span:first-of-type { flex: 1; }
+.gstage { margin-top: 10px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.gbtns { display: flex; gap: 8px; margin-top: 14px; }
+.gbtns > span { flex: 1; }

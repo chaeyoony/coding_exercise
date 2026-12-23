@@ -60,7 +60,8 @@ function progHtml(p) {
   const goal = g.today ? g.pct : 0;
   const exact = list.length ? 100 * done / list.length : 0;
   let goalHtml = '';
-  if (!goal && list.length) {
+  const catHtml = catGoalHtml(p);
+  if (!goal && !catHtml && list.length) {
     goalHtml = `<div class="pprog-row goal goal-off"><span>🎯 오늘 목표를 아직 안 정했어요${g.pct ? ` <span class="muted">(지난 목표 ${g.pct}%)</span>` : ''}</span></div>`;
   }
   if (goal > 0 && list.length) {
@@ -74,8 +75,8 @@ function progHtml(p) {
       <div class="bar goalbar"><i style="width:${gp}%"></i></div>`;
   }
   return `<div class="pprog-row"><span><b>${label} 진행률 ${tp}%</b> <span class="muted">(${done} / ${list.length} 문제)</span></span>
-    <span class="muted">이 단원 ${cd} / ${cat.length} (${pct(cd, cat.length)}%) · <button type="button" class="goalbtn" data-goal="1">${goal > 0 ? '목표 변경' : '🎯 오늘 목표 설정'}</button></span></div>
-    <div class="bar"><i style="width:${tp}%"></i></div>${goalHtml}`;
+    <span class="muted">이 단원 ${cd} / ${cat.length} (${pct(cd, cat.length)}%) · <button type="button" class="goalbtn" data-goal="1">${goal > 0 || catHtml ? '목표 변경' : '🎯 오늘 목표 설정'}</button></span></div>
+    <div class="bar"><i style="width:${tp}%"></i></div>${goalHtml}${catHtml}`;
 }
 let progP = null;
 const goalKey = p => `goal:${p.track}:${kindOf(p)}`;
@@ -85,18 +86,73 @@ function readGoal(p) {
   const [pct, day] = String(store.getPref(goalKey(p), '')).split('@');
   return { pct: Number(pct) || 0, today: day === dayStr() };
 }
+// 단원별 오늘 목표. 저장 형식 '{"pct":100,"cats":["NumPy ① …"]}@2026-11-23'. 전체 % 목표와 따로 저장해서 둘 다 쓸 수 있다
+const catGoalKey = p => `goalcat:${p.track}:${kindOf(p)}`;
+function readCatGoal(p) {
+  const v = String(store.getPref(catGoalKey(p), ''));
+  const at = v.lastIndexOf('@');
+  if (at < 0 || v.slice(at + 1) !== dayStr()) return { pct: 100, cats: [] };
+  try { const g = JSON.parse(v.slice(0, at)); return { pct: g.pct || 100, cats: g.cats || [] }; } catch (e) { return { pct: 100, cats: [] }; }
+}
+// 이 언어의 단원별 문제 묶음 (지금 풀고 있는 종류만)
+const catLists = p => TRACKS.find(t => t.id === p.track).categories
+  .map(cat => ({ cat, list: INDEX.filter(x => x.track === p.track && x.category === cat && kindOf(x) === kindOf(p)) }))
+  .filter(c => c.list.length);
+function catGoalHtml(p) {
+  const g = readCatGoal(p);
+  const rows = catLists(p).filter(c => g.cats.includes(c.cat)).map(c => {
+    const done = c.list.filter(x => store.isSolved(x.id)).length;
+    return { ...c, done, target: Math.max(1, Math.ceil(g.pct * c.list.length / 100)), next: c.list.find(x => !store.isSolved(x.id)) };
+  });
+  if (!rows.length) return '';
+  const left = rows.reduce((s, r) => s + Math.max(0, r.target - r.done), 0);
+  return `<div class="pprog-row goal catgoal"><span><b>🎯 오늘 단원 목표</b>${g.pct < 100 ? ` <span class="muted">(단원마다 ${g.pct}%까지)</span>` : ''}</span>
+      <span class="${left ? 'muted' : 'goal-done'}">${left ? `목표까지 ${left}문제 남음` : '🎉 단원 목표 달성!'}</span></div>
+    ${rows.map(r => {
+      const ok = r.done >= r.target;
+      const name = !ok && r.next ? `<a href="#/p/${r.next.id}" title="이 단원의 안 푼 문제로">${esc(r.cat)}</a>` : esc(r.cat);
+      return `<div class="pprog-row catrow"><span>${ok ? '✓ ' : ''}${name}</span><span class="${ok ? 'goal-done' : 'muted'}">${r.done} / ${r.target}문제</span></div>
+      <div class="bar goalbar"><i style="width:${Math.min(100, Math.round(100 * r.done / r.target))}%"></i></div>`;
+    }).join('')}`;
+}
+function openGoalDialog(p) {
+  const g = readGoal(p), cg = readCatGoal(p);
+  const lists = catLists(p);
+  const all = lists.flatMap(c => c.list);
+  const now = all.length ? (100 * all.filter(x => store.isSolved(x.id)).length / all.length).toFixed(1) : 0;
+  const stages = TRACKS.find(t => t.id === p.track).stages || [];
+  const d = document.createElement('dialog');
+  d.className = 'goaldlg';
+  d.innerHTML = `<form method="dialog"><h2>🎯 오늘 목표</h2>
+    <p class="muted">둘 중 하나만 정해도 되고, 둘 다 정해도 돼요. 목표는 오늘까지만 유지돼요.</p>
+    <label class="gline"><b>전체 진행률</b> <span><input id="gpct" type="number" min="0" max="100" step="any" inputmode="decimal" value="${g.today && g.pct ? g.pct : ''}" placeholder="예: ${Math.min(100, Math.ceil(now) + 5)}"> %까지 <span class="muted">(지금 ${now}%)</span></span></label>
+    <label class="gline"><b>단원별</b> <span>고른 단원을 <input id="gcpct" type="number" min="1" max="100" step="any" inputmode="decimal" value="${cg.pct}"> %까지</span></label>
+    <div class="gcats">${lists.map((c, i) => {
+      const st = stages.find(s => s.categories.includes(c.cat));
+      const head = st && !lists.slice(0, i).some(x => st.categories.includes(x.cat)) ? `<div class="gstage">${esc(st.name)}</div>` : '';
+      const done = c.list.filter(x => store.isSolved(x.id)).length;
+      return `${head}<label class="${c.cat === p.category ? 'here' : ''}"><input type="checkbox" name="gcat" value="${i}" ${cg.cats.includes(c.cat) ? 'checked' : ''}> <span>${esc(c.cat)}${c.cat === p.category ? ' <b>← 지금 단원</b>' : ''}</span><span class="muted">${done} / ${c.list.length}</span></label>`;
+    }).join('')}</div>
+    <div class="gbtns"><button type="button" id="goff">목표 모두 끄기</button><span></span><button type="button" id="gcancel">취소</button><button type="submit" class="primary" id="gsave">저장</button></div></form>`;
+  document.body.append(d);
+  const close = () => d.close();
+  addEventListener('hashchange', close);
+  d.addEventListener('close', () => { removeEventListener('hashchange', close); d.remove(); });
+  const save = (pct, cpct, cats) => {
+    store.setPref(goalKey(p), pct ? `${pct}@${dayStr()}` : '');
+    store.setPref(catGoalKey(p), cats.length ? `${JSON.stringify({ pct: cpct, cats })}@${dayStr()}` : '');
+    const pg = document.getElementById('pprog'); if (pg && progP) pg.innerHTML = progHtml(progP);
+  };
+  const num = id => Math.max(0, Math.min(100, Number(d.querySelector(id).value) || 0));
+  d.querySelector('form').onsubmit = () => save(num('#gpct'), num('#gcpct') || 100, [...d.querySelectorAll('[name=gcat]:checked')].map(x => lists[x.value].cat));
+  d.querySelector('#goff').onclick = () => { save(0, 100, []); close(); };
+  d.querySelector('#gcancel').onclick = close;
+  d.showModal();
+  const box = d.querySelector('.gcats'), here = box.querySelector('.here');
+  if (here) box.scrollTop = here.offsetTop - box.offsetTop - 40;   // 지금 단원이 바로 보이게
+}
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-goal]');
-  if (!b || !progP) return;
-  const g0 = readGoal(progP);
-  const list0 = INDEX.filter(x => x.track === progP.track && kindOf(x) === kindOf(progP));
-  const now0 = list0.length ? list0.filter(x => store.isSolved(x.id)).length * 100 / list0.length : 0;
-  const cur = g0.today ? g0.pct : Math.min(100, Math.ceil(now0) + 5);   // 새 날에는 "지금 +5%p"를 기본값으로 제안
-  const v = prompt('오늘 목표: 진행률을 몇 %까지 올릴까요? (예: 지금 20%이고 25를 넣으면 5%p가 목표)\n비우거나 0을 입력하면 목표를 끕니다.', cur || '');
-  if (v === null) return;
-  const n = Math.max(0, Math.min(100, Number(String(v).replace('%', '').trim()) || 0));
-  store.setPref(goalKey(progP), n ? `${n}@${dayStr()}` : '');
-  const pg = document.getElementById('pprog'); if (pg) pg.innerHTML = progHtml(progP);
+  if (progP && e.target.closest && e.target.closest('[data-goal]')) openGoalDialog(progP);
 });
 
 function progress(trackId) {
