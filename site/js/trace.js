@@ -55,6 +55,25 @@ def _trace_main(src, call_expr, inputs, ds_names):
             r = "<표시할 수 없음>"
         return r if len(r) <= 90 else r[:87] + "…"
 
+    def grid(v):
+        # 배열(2차원 이상)·표·시리즈는 한 줄로 줄이지 않고 줄을 나눈 모습 그대로 보여 준다
+        try:
+            mod, name = type(v).__module__.split(".")[0], type(v).__name__
+            if mod == "numpy" and name == "ndarray" and v.ndim >= 2:
+                r = str(v) if v.size <= 200 else str(v[:8])
+                note = "shape " + str(v.shape)
+            elif mod == "pandas" and name in ("DataFrame", "Series"):
+                r = v.head(8).to_string()
+                note = (str(v.shape[0]) + "행 " + str(v.shape[1]) + "열") if name == "DataFrame" else ("값 " + str(len(v)) + "개")
+            else:
+                return None
+            ls = r.split(chr(10))
+            if len(ls) > 12:
+                ls = ls[:12] + ["…"]
+            return chr(10).join(x[:160] for x in ls) + chr(10) + "(" + note + ")"
+        except Exception:
+            return None
+
     def snap(frame):
         fs = []
         f = frame
@@ -72,7 +91,7 @@ def _trace_main(src, call_expr, inputs, ds_names):
             for k, v in list(loc.items()):
                 if k.startswith("__") or (is_mod and k == "input"):
                     continue
-                vs.append({"n": k, "v": rp(v), "free": k in free})
+                vs.append({"n": k, "v": rp(v), "free": k in free, "m": grid(v)})
             res.append({"name": "전역" if is_mod else f.f_code.co_name, "mod": is_mod, "line": f.f_lineno, "vars": vs})
         return res
 
@@ -201,7 +220,7 @@ function framesHtml(s, prevS) {
     const pv = pm.get(`${i}|${f.name}`);
     const rows = f.vars.length ? f.vars.map(v => {
       const changed = pv && (!pv.has(v.n) || pv.get(v.n) !== v.v);
-      return `<tr class="${changed ? 'chg' : ''}"><td class="tn">${v.free ? '🔗 ' : ''}${esc(v.n)}</td><td class="tv">${esc(v.v)}</td></tr>`;
+      return `<tr class="${changed ? 'chg' : ''}"><td class="tn">${v.free ? '🔗 ' : ''}${esc(v.n)}</td><td class="tv">${v.m ? `<pre class="tr-m">${esc(v.m)}</pre>` : esc(v.v)}</td></tr>`;
     }).join('') : '<tr><td class="muted" colspan="2">(아직 변수가 없어요)</td></tr>';
     const title = f.mod ? '🌐 전역 (프로그램 전체)' : `📦 함수 ${esc(f.name)}() 의 작업 공간`;
     return `<div class="tr-frame ${last ? 'cur' : ''}"><div class="tr-fh">${title}${last ? ' <span class="badge">지금 여기</span>' : ''}${s.ev === 'return' && last ? ` <span class="badge" style="background:rgba(46,160,67,.2)">반환값 ${esc(s.ret)}</span>` : ''}</div><table>${rows}</table></div>`;

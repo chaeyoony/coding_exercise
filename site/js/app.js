@@ -6,6 +6,7 @@ import { compareTables, sameValue, normOut, checkCode } from './compare.js';
 import { parseCsv, inferTypes } from './csv.js';
 import { compareCharts } from './chart.js';
 import { addLineNumbers } from './linenum.js';
+import { testView, inputArrays } from './arrayview.js';
 
 const $app = document.getElementById('app');
 const $nav = document.getElementById('nav');
@@ -403,8 +404,14 @@ function casesPanel(p) {
 function testsHtml(p) {
   if (!p.tests) return '';
   const vis = p.tests.filter(t => t.visible);
-  return `<h2>예제</h2><ul class="tests">${vis.map(t => `<li><code>${esc(t.call)}</code> → <code>${esc(JSON.stringify(t.expected))}</code></li>`).join('')}</ul>`;
+  return `<h2>예제</h2><ul class="tests">${vis.map(t => {
+    const view = viewOf(p, t);
+    return `<li><code>${esc(view.call)}</code>${view.array ? `${inputHtml(view)}<div class="muted">결과</div>${view.draw(t.expected)}` : ` → <code>${esc(JSON.stringify(t.expected))}</code>`}</li>`;
+  }).join('')}</ul>`;
 }
+// NumPy 를 쓰는 데이터사이언스 문제만 배열 모양으로 보여 준다 (파이썬 탭의 리스트는 리스트 그대로)
+const viewOf = (p, t) => (p.track === 'ds' ? testView(t.call, t.expected, p.solution) : { call: t.call, array: false, draw: v => `<code>${esc(JSON.stringify(v))}</code>` });
+const inputHtml = view => { const xs = view.array ? inputArrays(view.call) : []; return xs.length ? `<div class="muted">입력</div>${xs.join('')}` : ''; };
 
 // 다음 문제: 지금 보는 순서(단원별/난이도순)에서 아직 안 푼 다음 문제. 뒤에 없으면 앞쪽의 안 푼 문제, 다 풀었으면 null
 function nextUnsolved(list, pos) {
@@ -834,9 +841,15 @@ async function judge(p, eng, code, submit, $res, setStatus) {
       let body;
       if (hidden && !ok) body = `숨겨진 테스트 ${i + 1}: 실패`;
       else if (hidden) body = `숨겨진 테스트 ${i + 1}: 통과`;
-      else body = `<code>${esc(t.call)}</code><br>기대: <code>${esc(JSON.stringify(t.expected))}</code><br>` +
-        (r.ok ? `내 결과: <code>${esc(JSON.stringify(r.value))}</code>` : `오류: <code>${esc(r.error)}</code>`) +
-        (r.stdout ? `<br>출력: <code>${esc(r.stdout)}</code>` : '');
+      else {
+        const view = viewOf(p, t);
+        body = view.array
+          ? `<code>${esc(view.call)}</code><div class="arrpair"><div><div class="muted">기대</div>${view.draw(t.expected)}</div>` +
+            `<div><div class="muted">${r.ok ? '내 결과' : '오류'}</div>${r.ok ? view.draw(r.value, t.expected) : `<code>${esc(r.error)}</code>`}</div></div>`
+          : `<code>${esc(t.call)}</code><br>기대: <code>${esc(JSON.stringify(t.expected))}</code><br>` +
+            (r.ok ? `내 결과: <code>${esc(JSON.stringify(r.value))}</code>` : `오류: <code>${esc(r.error)}</code>`);
+        if (r.stdout) body += /\n./.test(r.stdout) ? `<div class="muted">출력</div><pre class="out">${esc(r.stdout)}</pre>` : `${view.array ? '' : '<br>'}출력: <code>${esc(r.stdout)}</code>`;
+      }
       return `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓ ' : '✗ '}${body}</li>`;
     }).join('');
     const all = pass === tests.length;

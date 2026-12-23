@@ -289,6 +289,22 @@ check('데이터사이언스: 첫 단원이 NumPy ①', (await page.locator('det
   check('기록 지우기: 이어서 풀기가 NumPy 문제를 가리킴', np.some(p => href.endsWith('/' + p.id)), href);
   await pg.context().close();
 }
+// NumPy 결과를 배열 모양(격자)으로 보여 준다
+{
+  const pg = await (await browser.newContext()).newPage();
+  await pg.goto(base + 'p/py-850');
+  await pg.waitForSelector('.desc table.arr');
+  const cap = await pg.locator('.desc .arrcap').first().innerText();
+  check('배열: 예제가 격자와 shape로 보임', cap.includes('2행 3열') && cap.includes('shape (2, 3)') && !(await pg.locator('.desc .tests').innerText()).includes('tolist'), cap);
+  await pg.fill('#code', 'import numpy as np\n\ndef to_rows(a, c):\n    print(np.arange(4).reshape(2, 2))\n    m = np.array(a).reshape(-1, c)\n    m[0, 1] = 99\n    return m\n');
+  await pg.click('#run');
+  await pg.waitForSelector('#result table.arr', { timeout: 120000 });
+  check('배열: 다른 칸이 표시되고 오답 처리', (await pg.locator('#result li').first().locator('td.diff').allInnerTexts()).join() === '99' && (await pg.locator('#result li').first().getAttribute('class')) === 'bad');
+  check('배열: print 출력도 줄이 나뉨', (await pg.locator('#result pre.out').first().innerText()).includes('[[0 1]\n [2 3]]'));
+  await pg.goto(base + 'p/py-011'); await pg.waitForSelector('#code');
+  check('배열: 파이썬 탭은 리스트 그대로', (await pg.locator('table.arr').count()) === 0);
+  await pg.context().close();
+}
 await queueDone;
 await browser.close(); srv.kill();
 console.log(fail ? `\n실패 ${fail}건` : '\n화면 테스트 모두 통과');

@@ -241,3 +241,15 @@ img.chart { display: block; max-width: 100%; height: auto; border: 1px solid #88
 .gstage { margin-top: 10px; font-size: .85rem; font-weight: 700; color: var(--muted); }
 .gbtns { display: flex; gap: 8px; margin-top: 14px; }
 .gbtns > span { flex: 1; }
+/* 배열 격자: 번호(인덱스)는 흐리게, 값은 칸으로 */
+.arrbox { overflow-x: auto; margin: 4px 0 6px; }
+table.arr { border-collapse: collapse; font-family: var(--mono); font-size: .88rem; }
+table.arr td { border: 1px solid var(--line); background: var(--card); padding: 4px 10px; text-align: right; white-space: nowrap; }
+table.arr th { padding: 1px 8px; font-size: .72rem; font-weight: 400; color: var(--muted); text-align: center; }
+table.arr td.diff { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.arrcap { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+.arrpart { margin-top: 4px; }
+.arrpair { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.arrpair > div { min-width: 0; max-width: 100%; }
+.tr-frame table { table-layout: fixed; }
+.tr-m { margin: 0; font: inherit; white-space: pre; overflow-x: auto; }
