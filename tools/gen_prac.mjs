@@ -83,3 +83,24 @@ for (let i = 1; i <= 300; i++) {
   cf.push([i, temp, sec, d + 0.15 * n() < 1 ? 1 : 0]);
 }
 w('coffee', ['cup_id', 'temp', 'seconds', 'tasty'], cf);
+
+// 모델 알기용 ①: 자전거 대여소의 시간대별 대여 수 (출퇴근 때 몰려서 직선으로는 못 맞힌다)
+s = 515; for (let i = 0; i < 20; i++) u();
+const bike = [];
+for (let i = 1; i <= 600; i++) {
+  const hour = Math.floor(u() * 24), temp = Math.round(-3 + 34 * u()), weekend = u() < 2 / 7 ? 1 : 0, rain = u() < 0.2 ? 1 : 0;
+  const bump = (c, sd) => Math.exp(-((hour - c) ** 2) / (2 * sd * sd));
+  let m = 15 + (weekend ? 110 * bump(14, 3.5) : 130 * bump(8, 1.3) + 150 * bump(18, 1.6) + 35 * bump(13, 3));
+  m *= 0.45 + 0.75 * Math.exp(-((temp - 22) ** 2) / 200); if (rain) m *= 0.45;
+  bike.push([i, hour, temp, weekend, rain, Math.max(0, Math.round(m * (1 + 0.15 * n()) + 4 * n()))]);
+}
+w('bike_rental', ['record_id', 'hour', 'temp', 'weekend', 'rain', 'rentals'], bike);
+
+// 모델 알기용 ②: 정답(그룹 이름)이 없는 고객 150명. 방문 횟수와 한 번에 쓰는 금액(천 원)
+s = 88; for (let i = 0; i < 20; i++) u();
+const mem = [];
+for (let i = 1; i <= 150; i++) {
+  const [a, b, c, d] = pick([[4, 1.4, 20, 5], [15, 2.6, 25, 6], [5, 1.6, 78, 11]], [0.4, 0.33, 0.27]);
+  mem.push([i, Math.max(1, Math.round(a + b * n())), Math.max(3, Math.round(c + d * n()))]);
+}
+w('member_visits', ['member_id', 'visits', 'spend'], mem);

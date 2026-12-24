@@ -53,6 +53,7 @@ import pracDl from './prac_dl.mjs';
 import pracMlIntro from './prac_mlintro.mjs';
 import pracScipy from './prac_scipy.mjs';
 import pracDlIntro from './prac_dlintro.mjs';
+import pracModels from './prac_models.mjs';
 
 // 확장 문제는 id 가 없는 원본이라 여기서 순서대로 번호를 붙인다. (순서를 바꾸면 번호가 달라지니 새 문제는 맨 뒤에 추가)
 const numbered = (list, prefix, start) => list.map((x, i) => ({ ...x, id: `${prefix}-${String(start + i).padStart(3, '0')}` }));
@@ -75,6 +76,8 @@ const MOVE = {
 const MOVE_ID = {
   'ds-201': 'ML 입문 ③ 나누고 채점하기', 'ds-202': 'ML 입문 ② 첫 모델: fit 과 predict', 'ds-208': 'ML 입문 ② 첫 모델: fit 과 predict',
   'ds-203': 'ML 입문 ⑤ 모델 바꿔 끼우기', 'ds-453': 'ML 입문 ④ 숫자 맞히기 vs 종류 맞히기',
+  // scikit-learn 모델을 써 보는 문제는 그 모델을 처음 배우는 단원 끝으로
+  'ds-520': '모델 알기 ① 선형 회귀와 릿지', 'ds-517': '모델 알기 ② 로지스틱 회귀', 'ds-518': '모델 알기 ③ K-최근접 이웃 (KNN)', 'ds-536': '모델 알기 ④ 결정 트리', 'ds-537': '모델 알기 ⑤ 랜덤 포레스트', 'ds-519': '모델 알기 ⑦ 나이브 베이즈와 SVM', 'ds-542': '모델 알기 ⑧ K-평균: 답 없이 묶기',
 };
 const move = p => (MOVE_ID[p.id] ? { ...p, category: MOVE_ID[p.id] } : MOVE[p.category] && p.track !== 'r' ? { ...p, track: MOVE[p.category][0], category: MOVE[p.category][1] } : p);
 
@@ -85,6 +88,6 @@ export default [
   ...python, ...python2, ...numbered([...python3, ...python4], 'py', 24),
   ...numbered([...pycourse1, ...pycourse2, ...pycourse3, ...pybasic, ...pyfunc, ...pyfunc2, ...pyclass, ...pylater, ...pyproject, ...pyclass11, ...pyclass11b, ...pylambda, ...pyquiz, ...pyquiz2, ...pywb, ...pywbquiz, ...pyerr, ...pynumpy, ...pyprac], 'py', 128),
   ...ds, ...ds2, ...numbered(ds3, 'ds', 401), ...numbered(dsml, 'ds', 501), ...numbered(dsdl, 'ds', 601), ...numbered(dspandas, 'ds', 701), ...numbered(dsstats, 'ds', 801), ...numbered(mpairDs, 'ds', 901), ...numbered(mtextDs, 'ds', 931), ...numbered(vizDs, 'ds', 961), ...numbered(dspro, 'ds', 1001), ...numbered(mregDs, 'ds', 1101),
-  ...numbered(pracNumpy, 'ds', 1201), ...numbered(pracPandas, 'ds', 1251), ...numbered(pracSklearn, 'ds', 1311), ...numbered(pracDl, 'ds', 1351), ...numbered(pracMlIntro, 'ds', 1401), ...numbered(pracScipy, 'ds', 1431), ...numbered(pracDlIntro, 'ds', 1481),
+  ...numbered(pracNumpy, 'ds', 1201), ...numbered(pracPandas, 'ds', 1251), ...numbered(pracSklearn, 'ds', 1311), ...numbered(pracDl, 'ds', 1351), ...numbered(pracMlIntro, 'ds', 1401), ...numbered(pracScipy, 'ds', 1431), ...numbered(pracDlIntro, 'ds', 1481), ...numbered(pracModels, 'ds', 1521),
   ...r, ...r2, ...numbered([...r3, ...r4], 'r', 301), ...numbered(rmore, 'r', 501), ...numbered(rstats, 'r', 601), ...numbered(rerr, 'r', 701), ...numbered([...rmatrix, ...rclean, ...rproj4], 'r', 801), ...numbered(mpairR, 'r', 1001), ...numbered(mtextR, 'r', 1031), ...numbered(vizR, 'r', 1061), ...numbered(mregR, 'r', 1101),
 ].map(move).filter(p => !(p.track === 'python' && (p.quiz || p.predict)));

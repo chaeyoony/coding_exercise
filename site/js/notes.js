@@ -875,6 +875,30 @@ mean_absolute_error(y_test, pred) #    채점은 시험용으로</pre>
 <tr><td><code>Input X contains NaN</code></td><td>빈 값이 있어요. 채우거나 빼야 해요</td></tr>
 <tr><td><code>could not convert string to float</code></td><td>단서에 글자 열이 있어요. 숫자로 바꿔야 해요</td></tr>
 </tbody></table>`),
+  n('ds-models', 'ds', '모델 도감 (무엇을 언제 쓰나)', `
+<p>쓰는 법은 모두 <code>모델 = 이름()</code> → <code>fit</code> → <code>predict</code> 로 같아요. 달라지는 건 <b>생각하는 방식</b>과 <b>어울리는 상황</b>이에요.</p>
+<h3>모델 한눈에 보기</h3>
+<table class="t"><thead><tr><th>모델</th><th>생각하는 방식</th><th>좋은 점</th><th>조심할 점</th><th>단위 맞추기</th></tr></thead><tbody>
+<tr><td>선형 회귀</td><td>단서마다 점수를 매겨 더하기</td><td>설명이 쉬움</td><td>구부러진 관계를 못 봄</td><td>릿지면 필요</td></tr>
+<tr><td>로지스틱 회귀</td><td>더한 점수를 확률로</td><td>설명 + 확률</td><td>선 하나로만 가름</td><td>하는 게 좋음</td></tr>
+<tr><td>KNN</td><td>비슷한 k개에게 묻기</td><td>모양을 안 가림</td><td>데이터가 많으면 느림</td><td><b>필수</b></td></tr>
+<tr><td>결정 트리</td><td>스무고개</td><td>규칙이 보임</td><td>잘 외워 버림</td><td>필요 없음</td></tr>
+<tr><td>랜덤 포레스트</td><td>여러 트리의 다수결</td><td>손질이 적고 안정적</td><td>규칙을 읽기 어려움</td><td>필요 없음</td></tr>
+<tr><td>부스팅</td><td>앞에서 틀린 만큼 고치기</td><td>표 데이터에서 점수가 높음</td><td>오래 배우면 외움</td><td>필요 없음</td></tr>
+<tr><td>나이브 베이즈</td><td>단어가 나온 비율 비교</td><td>글 분류가 빠름</td><td>확률 숫자는 믿기 어려움</td><td>필요 없음</td></tr>
+<tr><td>SVM</td><td>가장 넓은 길로 가르기</td><td>복잡한 경계, 적은 데이터</td><td>많으면 아주 느림</td><td><b>필수</b></td></tr>
+<tr><td>K-평균</td><td>가까운 것끼리 묶기</td><td>답이 없어도 됨</td><td>k 와 뜻은 사람이 정함</td><td><b>필수</b></td></tr>
+</tbody></table>
+<h3>고르는 순서</h3>
+<ol>
+<li><b>답(y)이 있나?</b> 없으면 K-평균으로 묶기</li>
+<li><b>숫자면</b> 선형 회귀, <b>종류면</b> 로지스틱 회귀로 기준 점수 만들기</li>
+<li>랜덤 포레스트나 부스팅으로 얼마나 나아지는지 보기</li>
+<li>교차검증으로 비교하고, <b>차이가 작으면 단순한 모델</b>을 고르기</li>
+</ol>
+<h3>이름 규칙</h3>
+<pre class="out">RandomForestClassifier   # Classifier = 종류 맞히기
+RandomForestRegressor    # Regressor  = 숫자 맞히기</pre>`),
   n('ds-ml', 'ds', '머신러닝 개념과 scikit-learn', `
 <h3>기본 흐름</h3>
 <pre class="out">from sklearn.model_selection import train_test_split
@@ -1956,6 +1980,15 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "모델 알기 ① 선형 회귀와 릿지": ["ds-models","ds-ml-intro"],
+  "모델 알기 ② 로지스틱 회귀": ["ds-models","ds-ml-intro"],
+  "모델 알기 ③ K-최근접 이웃 (KNN)": ["ds-models","ds-ml-intro"],
+  "모델 알기 ④ 결정 트리": ["ds-models","ds-ml-intro"],
+  "모델 알기 ⑤ 랜덤 포레스트": ["ds-models","ds-ml-intro"],
+  "모델 알기 ⑥ 그래디언트 부스팅": ["ds-models","ds-ml-intro"],
+  "모델 알기 ⑦ 나이브 베이즈와 SVM": ["ds-models","ds-ml-intro"],
+  "모델 알기 ⑧ K-평균: 답 없이 묶기": ["ds-models","ds-ml-intro"],
+  "모델 알기 ⑨ 어떤 모델을 고를까": ["ds-models","ds-ml-intro"],
   "scipy 입문 ① 이 차이, 우연일까?": ["ds-scipy-intro"],
   "scipy 입문 ② 두 그룹 비교 손에 익히기": ["ds-scipy-intro"],
   "scipy 입문 ③ 질문마다 다른 검정": ["ds-scipy-intro"],
