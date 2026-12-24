@@ -947,6 +947,41 @@ from sklearn.metrics import silhouette_score, accuracy_score
 KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)
 PCA(n_components=2).fit(X).explained_variance_ratio_</pre>
 `),
+  n('ds-dl-intro', 'ds', '딥러닝 첫걸음 (Keras·PyTorch 입문)', `
+<p>뉴런 하나는 <code>단서 × 가중치 + 편향</code>, 곧 직선 모델이에요. 그 사이에 <b>꺾어 주는 함수(relu)</b>를 넣고 여러 겹 쌓은 것이 딥러닝이에요.</p>
+<h3>꼭 알아둘 말</h3>
+<table class="t"><thead><tr><th>말</th><th>뜻</th></tr></thead><tbody>
+<tr><td>가중치·편향</td><td>모델이 배우는 숫자</td></tr>
+<tr><td>손실(loss)</td><td>얼마나 틀렸나. 작을수록 좋아요</td></tr>
+<tr><td>에폭(epoch)</td><td>학습용 데이터를 처음부터 끝까지 한 번 본 것</td></tr>
+<tr><td>학습률(lr)</td><td>가중치를 한 번에 얼마나 고칠까</td></tr>
+<tr><td>숨은 층</td><td>입력과 답 사이의 뉴런들</td></tr>
+</tbody></table>
+<h3>Keras 네 단계</h3>
+<pre class="out">model = keras.Sequential([
+    keras.Input(shape=(2,)),                      # 단서 개수
+    keras.layers.Dense(16, activation="relu"),    # 숨은 층
+    keras.layers.Dense(1, activation="sigmoid"),  # 예/아니오면 sigmoid, 숫자면 빼기
+])
+model.compile(optimizer="adam", loss="binary_crossentropy")   # 숫자면 loss="mse"
+model.fit(X_train, y_train, epochs=60, verbose=0)
+prob = model.predict(X_test, verbose=0)</pre>
+<h3>PyTorch 학습 루프</h3>
+<pre class="out">model = nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Linear(16, 1))
+loss_fn = nn.BCEWithLogitsLoss()                  # 숫자면 nn.MSELoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.05)
+for epoch in range(200):
+    loss = loss_fn(model(X_train), y_train)       # 맞히고 틀린 만큼 재기
+    optimizer.zero_grad()                         # 지우고
+    loss.backward()                               # 구하고
+    optimizer.step()                              # 고치기</pre>
+<h3>잘 안 될 때</h3>
+<table class="t"><thead><tr><th>증상</th><th>먼저 볼 것</th></tr></thead><tbody>
+<tr><td>손실이 안 줄어요</td><td>단서의 크기를 맞췄나, 학습률이 너무 크거나 작지 않나</td></tr>
+<tr><td>손실이 <code>nan</code></td><td>빈 값이 있나, 학습률이 너무 크지 않나</td></tr>
+<tr><td>손실이 이상한데 오류는 없어요</td><td>PyTorch 에서 <code>y</code> 를 <code>view(-1, 1)</code> 로 세웠나</td></tr>
+<tr><td>학습용만 잘 맞혀요</td><td>외우는 중이에요. <code>EarlyStopping</code>, 더 작은 모델</td></tr>
+</tbody></table>`),
   n('ds-dl', 'ds', '딥러닝 개념 정리', `
 <h3>뉴런과 층</h3>
 <pre class="out">z = x @ W + b          # 선형 결합 (Dense 층)
@@ -1366,6 +1401,32 @@ write.csv(df, "f.csv", row.names = FALSE); read.csv("f.csv")
 read.csv(text = "name,score\na,80")                     # 글자를 CSV처럼 읽기
 suppressWarnings(as.numeric("x"))                       # 숫자 변환 실패는 NA</pre>
 `),
+  n('ds-scipy-intro', 'ds', '통계 검정 첫걸음 (scipy)', `
+<p>검정은 <b>"이 차이가 우연으로도 나올 만한가?"</b>를 확인하는 일이에요. 평균은 pandas 로 구하고, 우연인지는 scipy 로 확인해요.</p>
+<h3>기본 순서</h3>
+<pre class="out">from scipy import stats
+a = df.loc[df["grp"] == "쿠폰", "after"]        # 1. 두 그룹으로 나누기
+b = df.loc[df["grp"] == "없음", "after"]
+print(a.mean(), b.mean())                      # 2. 평균부터 보기
+r = stats.ttest_ind(a, b, equal_var=False)     # 3. 검정하기
+r.pvalue                                       #    작을수록 우연으로 보기 어렵다
+r.confidence_interval()                        # 4. 차이가 얼마나 되는지 범위로</pre>
+<h3>어떤 검정을 고를까</h3>
+<table class="t"><thead><tr><th>질문</th><th>보통 데이터</th><th>많이 치우친 데이터</th></tr></thead><tbody>
+<tr><td>평균이 정해진 숫자와 다른가</td><td><code>ttest_1samp</code></td><td><code>wilcoxon</code> (값에서 기준을 뺀 뒤)</td></tr>
+<tr><td>다른 사람들로 된 두 그룹</td><td><code>ttest_ind</code></td><td><code>mannwhitneyu</code></td></tr>
+<tr><td>같은 사람의 전과 후</td><td><code>ttest_rel</code></td><td><code>wilcoxon</code></td></tr>
+<tr><td>세 그룹 이상</td><td><code>f_oneway</code> → <code>tukey_hsd</code></td><td><code>kruskal</code></td></tr>
+<tr><td>비율·종류 비교</td><td colspan="2"><code>chi2_contingency(pd.crosstab(..))</code></td></tr>
+<tr><td>숫자 두 개의 관계</td><td><code>pearsonr</code></td><td><code>spearmanr</code></td></tr>
+</tbody></table>
+<h3>p값을 읽을 때 조심할 점</h3>
+<ul>
+<li>p값은 "효과가 없을 확률"이 <b>아니에요</b>. <b>효과가 없다고 칠 때</b> 이만한 차이가 우연히 나올 확률이에요.</li>
+<li>p값이 크다고 "차이가 없다"가 증명된 건 아니에요. 사람이 적어서 못 본 것일 수 있어요.</li>
+<li>p값이 작다고 "큰 차이"는 아니에요. 신뢰구간으로 크기를 꼭 함께 봐요.</li>
+<li>여러 번 물으면 헛다리가 늘어요. <code>stats.false_discovery_control</code> 로 고쳐요.</li>
+</ul>`),
   n('ds-stats-project', 'ds', '파이썬 통계 분석 흐름 (scipy)', `
 <h3>분석 흐름 (질문 → 정제 → 검정 → 해석)</h3>
 <pre class="out"># 1) 질문 정하기      예) 음주 여부에 따라 간 수치가 다를까?
@@ -1895,6 +1956,19 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "scipy 입문 ① 이 차이, 우연일까?": ["ds-scipy-intro"],
+  "scipy 입문 ② 두 그룹 비교 손에 익히기": ["ds-scipy-intro"],
+  "scipy 입문 ③ 질문마다 다른 검정": ["ds-scipy-intro"],
+  "scipy 실전 ① 검정 전에 데이터 살피기": ["ds-scipy-intro"],
+  "scipy 실전 ② 상황에 맞는 검정 고르기": ["ds-scipy-intro"],
+  "scipy 실전 ③ 프로젝트: 쿠폰 실험 보고서": ["ds-scipy-intro"],
+  "딥러닝 입문 ① 뉴런 하나로 배우는 원리": ["ds-dl-intro"],
+  "딥러닝 입문 ② Keras 첫 모델": ["ds-dl-intro"],
+  "딥러닝 입문 ③ 숨은 층이 필요한 이유": ["ds-dl-intro"],
+  "딥러닝 입문 ④ PyTorch 첫걸음": ["ds-dl-intro"],
+  "딥러닝 입문 ⑤ PyTorch 학습 루프": ["ds-dl-intro"],
+  "딥러닝 입문 ⑥ 프로젝트: 집값 맞히기": ["ds-dl-intro"],
+  "딥러닝 실전 프로젝트: 정말 딥러닝이 필요할까": ["ds-dl-intro"],
   "ML 입문 ① 단서(X)와 답(y) 나누기": ["ds-ml-intro"],
   "ML 입문 ② 첫 모델: fit 과 predict": ["ds-ml-intro"],
   "ML 입문 ③ 나누고 채점하기": ["ds-ml-intro"],
@@ -1917,8 +1991,8 @@ export const CATEGORY_NOTES = {
   "PyTorch 실전 ① 텐서와 자동 미분": ["ds-torch","ds-dl-frameworks"],
   "PyTorch 실전 ② 모델과 학습 루프": ["ds-torch","ds-dl-frameworks"],
   "PyTorch 실전 ③ 실무 습관": ["ds-torch","ds-dl-frameworks"],
-  "TensorFlow 실전 ① 텐서와 GradientTape": ["ds-tf","ds-dl-frameworks"],
-  "TensorFlow 실전 ② Keras로 모델 만들기": ["ds-tf","ds-dl-frameworks"],
+  "TensorFlow 실전 ② 텐서와 GradientTape": ["ds-tf","ds-dl-frameworks"],
+  "TensorFlow 실전 ① Keras로 모델 만들기": ["ds-tf","ds-dl-frameworks"],
   "회귀 ① 산점도와 상관": ["ds-reg"],
   "R 회귀 ① 산점도와 상관": ["r-reg"],
   "회귀 ② 단순회귀": ["ds-reg"],
@@ -2091,8 +2165,8 @@ export const CATEGORY_NOTES = {
   "ML ⑦ 추천 시스템": ["ds-ml","ds-numpy"],
   "DL ① 딥러닝 기본기": ["ds-dl","ds-numpy"],
   "DL ② 대표 딥러닝 네트워크 (CNN·RNN·어텐션)": ["ds-dl","ds-numpy"],
-  "DL ③ TensorFlow 기초 (텐서·층·모델)": ["ds-dl-frameworks","ds-numpy","py-class"],
-  "DL ④ PyTorch 기초 (autograd·학습 루프)": ["ds-dl-frameworks","py-class","ds-dl","ds-numpy"],
+  "DL ③ 텐서와 층 직접 만들어 보기 (TensorFlow 원리)": ["ds-dl-frameworks","ds-numpy","py-class"],
+  "DL ④ 자동 미분 직접 만들어 보기 (PyTorch 원리)": ["ds-dl-frameworks","py-class","ds-dl","ds-numpy"],
   "벡터·문자열": ["r-vector"],
   "함수·재귀": ["r-basics","r-vector"],
   "base R 데이터": ["r-df","r-dplyr"],

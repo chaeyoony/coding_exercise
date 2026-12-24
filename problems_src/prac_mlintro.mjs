@@ -1,26 +1,13 @@
 // ML 입문 ①~⑥: scikit-learn 을 처음 쓰는 사람용 튜토리얼. 한 문제에 새로운 것은 하나만.
 // 코드 안의 {{정답}} 은 처음 코드에서 빈칸 ____ 이 되고, {{정답||안내}} 는 안내 글로 바뀐다.
+import { tutor } from './prac_common.mjs';
 const M1 = 'ML 입문 ① 단서(X)와 답(y) 나누기', M2 = 'ML 입문 ② 첫 모델: fit 과 predict', M3 = 'ML 입문 ③ 나누고 채점하기', M4 = 'ML 입문 ④ 숫자 맞히기 vs 종류 맞히기', M5 = 'ML 입문 ⑤ 모델 바꿔 끼우기', M6 = 'ML 입문 ⑥ 처음부터 끝까지 프로젝트';
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const BL = /\{\{([\s\S]*?)(?:\|\|([\s\S]*?))?\}\}/g;
-const HOW = '<p class="muted">빈칸 <code>____</code> 을 지우고 알맞은 코드를 채우세요. 나머지는 그대로 두면 돼요.</p>';
 const DATA = {
   exam_scores: '<p class="muted">학생 160명 표 <code>exam_scores</code>: <code>hours</code>(하루 공부 시간), <code>absences</code>(결석 수), <code>score</code>(시험 점수), <code>passed</code>(합격 1, 불합격 0). 가상 데이터예요.</p>',
   reg_house: '<p class="muted">집 80채 표 <code>reg_house</code>: <code>price</code>(집값), <code>area</code>(면적), <code>rooms</code>(방 수), <code>floor</code>(층), <code>age</code>(지은 지 몇 년), <code>dist</code>(역까지 거리), <code>parking</code>(주차 대수). 가상 데이터예요.</p>',
   churn_customers: '<p class="muted">구독 고객 300명 표 <code>churn_customers</code>: <code>age</code>, <code>tenure_months</code>(이용 개월), <code>monthly_fee</code>(월 요금), <code>app_visits</code>(월 방문 수), <code>churned</code>(떠났으면 1) 등. 가상 데이터예요.</p>',
 };
-const q = (category, level, title, desc, code, hint, ds = 'exam_scores') => {
-  const src = 'import pandas as pd\n' + code + '\n';
-  const solution = src.replace(BL, '$1'), starter = src.replace(BL, (_, a, b) => b ?? '____');
-  const short = [...src.matchAll(BL)].filter(m => m[2] === undefined).map(m => m[1]);
-  // 힌트 2단계: 빈칸마다 앞 글자만 보여 준다. 직접 쓰는 문제는 쓸 줄의 순서를 알려 준다
-  const h2 = short.length
-    ? `<p>빈칸은 ${short.length}개예요. 앞 글자만 보여 줄게요.</p><pre class="out">${short.map((x, i) => `${i + 1}번째: ${esc(x.slice(0, Math.max(1, Math.ceil(x.length / 3))))}…  (${x.length}글자)`).join('\n')}</pre>`
-    : `<p>쓸 줄의 <b>순서</b>예요. 앞 문제들의 코드를 떠올리며 채워 보세요.</p><pre class="out">${esc([...src.matchAll(BL)].flatMap(m => m[1].split('\n')).map((l, i) => `${i + 1}. ${l.replace(/\(.*$/, '(…)').replace(/= .*?(\w+\(…\))$/, '= …$1')}`).join('\n'))}</pre>`;
-  return { track: 'ds', category, level, title, desc: (ds ? DATA[ds] : '') + desc + (short.length ? HOW : ''), hint, ordered: true, noCross: true, packages: ['pandas', 'numpy', 'scikit-learn'], ...(ds ? { datasets: [ds] } : {}),
-    starter, solution,
-    hints: [hint, h2, `<p>완성 코드예요. 읽고 이해한 뒤, 닫고 직접 다시 써 보세요.</p><pre class="out">${esc(solution)}</pre>`] };
-};
+const q = tutor({ data: DATA, packages: ['pandas', 'numpy', 'scikit-learn'], ds: 'exam_scores' });
 const LR = 'from sklearn.linear_model import LinearRegression\n', TT = 'from sklearn.model_selection import train_test_split\n';
 const XY = `X = exam_scores[['hours', 'absences']]\ny = exam_scores['score']\n`;
 const SPLIT = 'X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\n';

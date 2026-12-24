@@ -3,8 +3,8 @@
 import VAL from './dsdl_values.mjs';
 const D1 = 'DL ① 딥러닝 기본기';
 const D2 = 'DL ② 대표 딥러닝 네트워크 (CNN·RNN·어텐션)';
-const D3 = 'DL ③ TensorFlow 기초 (텐서·층·모델)';
-const D4 = 'DL ④ PyTorch 기초 (autograd·학습 루프)';
+const D3 = 'DL ③ 텐서와 층 직접 만들어 보기 (TensorFlow 원리)';
+const D4 = 'DL ④ 자동 미분 직접 만들어 보기 (PyTorch 원리)';
 const t = (call, expected) => ({ call, expected: expected !== undefined ? expected : VAL[call], visible: false });
 const V = (...xs) => xs.map((x, i) => ({ ...x, visible: i < 2 }));
 const NP = ['numpy'];

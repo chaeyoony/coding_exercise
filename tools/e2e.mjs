@@ -23,7 +23,7 @@ async function attempt(id, code, btn, pg = page) {
 }
 const sol = id => JSON.parse(fs.readFileSync(`site/problems/${id}.json`, 'utf8')).solution;
 
-const QUEUE = ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647', 'ds-1003', 'ds-1021', 'ds-1034', 'ds-1049', 'ds-1055', 'ds-1132', 'r-1116', 'r-1103', 'ds-1206', 'ds-1262', 'ds-1311', 'ds-1366', 'ds-1385', 'ds-1409', 'ds-1427', 'ds-1039'];
+const QUEUE = ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647', 'ds-1003', 'ds-1021', 'ds-1034', 'ds-1049', 'ds-1055', 'ds-1132', 'r-1116', 'r-1103', 'ds-1206', 'ds-1262', 'ds-1311', 'ds-1366', 'ds-1385', 'ds-1409', 'ds-1427', 'ds-1435', 'ds-1470', 'ds-1493', 'ds-1511', 'ds-1039'];
 const queueDone = Promise.all([0, 1, 2].map(async () => {
   const pg = await (await browser.newContext()).newPage();
   for (let id; (id = QUEUE.shift());) {

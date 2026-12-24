@@ -59,3 +59,27 @@ for (let i = 1; i <= 160; i++) {
   ex.push([i, hours, absences, score, score >= 60 ? 1 : 0]);
 }
 w('exam_scores', ['student_id', 'hours', 'absences', 'score', 'passed'], ex);
+
+// scipy 입문·실전용: 온라인 가게의 쿠폰 실험 (고객 160명, 금액 단위 천 원)
+s = 130; for (let i = 0; i < 20; i++) u();
+const shop = [], REG = ['서울', '부산', '대구'];
+for (let i = 1; i <= 160; i++) {
+  const g = u() < 0.5 ? '쿠폰' : '없음', region = REG[Math.floor(u() * 3)], c = g === '쿠폰' ? 1 : 0;
+  const base = 50 + 9 * n(), before = Math.round((base + 4 * n()) * 10) / 10;
+  const visits = Math.max(1, Math.round((base - 20) / 4 + 2 * n()));
+  const after = Math.round((base + 1 + 5.5 * c + 5 * n()) * 10) / 10;
+  const days = Math.round(Math.max(1, 3.1 + (region === '부산' ? 0.5 : region === '대구' ? 0.3 : 0) + 0.7 * n()) * 10) / 10;
+  const stay = Math.round(Math.exp(1.5 + 0.35 * c + 0.8 * n()) * 10) / 10;
+  shop.push([i, g, region, before, after, visits, days, stay, u() < 0.32 + 0.2 * c ? 1 : 0]);
+}
+w('shop_test', ['customer_id', 'grp', 'region', 'before', 'after', 'visits', 'delivery_days', 'stay_min', 'rebuy'], shop);
+
+// 딥러닝 입문용: 물 온도·추출 시간이 둘 다 알맞을 때만 맛있는 커피 (직선으로는 못 가른다)
+s = 7; for (let i = 0; i < 20; i++) u();
+const cf = [];
+for (let i = 1; i <= 300; i++) {
+  const temp = Math.round(75 + 25 * u()), sec = Math.round(10 + 40 * u());
+  const d = ((temp - 88) / 9.5) ** 2 + ((sec - 29) / 15) ** 2;
+  cf.push([i, temp, sec, d + 0.15 * n() < 1 ? 1 : 0]);
+}
+w('coffee', ['cup_id', 'temp', 'seconds', 'tasty'], cf);

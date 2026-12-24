@@ -3,7 +3,7 @@
 // 난수에 따라 달라지는 문제는 값 대신 "충분히 좋아졌는가"를 True/False 로 채점한다.
 import { fn } from './prac_common.mjs';
 const T1 = 'PyTorch 실전 ① 텐서와 자동 미분', T2 = 'PyTorch 실전 ② 모델과 학습 루프', T3 = 'PyTorch 실전 ③ 실무 습관';
-const K1 = 'TensorFlow 실전 ① 텐서와 GradientTape', K2 = 'TensorFlow 실전 ② Keras로 모델 만들기';
+const K1 = 'TensorFlow 실전 ② 텐서와 GradientTape', K2 = 'TensorFlow 실전 ① Keras로 모델 만들기';
 const nt = '<p class="muted">진짜 PyTorch 와 <b>같은 문법</b>이에요. 브라우저에서는 자주 쓰는 기능만 담은 연습용 엔진이 실행하고, 회사 컴퓨터나 Colab 에서는 이 코드가 그대로 돌아가요.</p>';
 const nk = '<p class="muted">진짜 TensorFlow/Keras 와 <b>같은 문법</b>이에요. 브라우저에서는 자주 쓰는 기능만 담은 연습용 엔진이 실행하고, Colab 에서는 이 코드가 그대로 돌아가요.</p>';
 const a = fn({ head: 'import torch\n', packages: ['numpy'], intro: nt });
