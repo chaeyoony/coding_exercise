@@ -2,10 +2,10 @@
 const DS_STAGES = [
   { name: '1단계 NumPy — 숫자 묶음 다루기', goal: '표 계산의 바탕이에요. 반복문 없이 한꺼번에 계산하는 감각을 익혀요.',
     categories: ['NumPy ① 배열 만들기·속성', 'NumPy ② 인덱싱·슬라이싱·모양 바꾸기', 'NumPy ③ 연산·집계·브로드캐스팅', 'NumPy ④ 불리언 배열·종합', 'NumPy ⑤ 연습문제', 'NumPy ⑥ 조건으로 값 바꾸기 (where·select)', 'NumPy ⑦ 정렬·고유값·누적', 'NumPy ⑧ 난수와 시뮬레이션', 'NumPy ⑨ 실무 미니 프로젝트'] },
-  { name: '2단계 pandas — 읽고 정제하기', goal: '실무 시간의 대부분은 정제예요. 파일을 읽고 믿을 수 있는 표로 만들어요.',
-    categories: ['pandas ① 시작하기: 표 살펴보기', 'pandas ② 열·행 고르기와 조건', '파일 불러오기·저장 (pandas)', 'pandas ③ 결측치 다루기', 'pandas ④ 중복·자료형·값 바꾸기', 'pandas ⑤ 텍스트 정제 ① .str 기본', 'pandas ⑥ 텍스트 정제 ② 정규식', 'pandas ⑦ 날짜·시간 정제', 'pandas ⑧ 프로젝트 ① 고객 명단 정리 (단계별)', 'pandas 종합 연습 (정제)'] },
+  { name: '2단계 pandas — 읽고 정제하기', goal: 'pandas 가 처음이면 입문 ①부터 시작해요. SQL 과 나란히 비교하며 배운 뒤, 지저분한 파일을 믿을 수 있는 표로 정리해요.',
+    categories: ['pandas 입문 ① 표와 친해지기', 'pandas 입문 ② 골라내기: SELECT·WHERE·ORDER BY', 'pandas 입문 ③ 고치고 새로 만들기', 'pandas 입문 ④ 묶어서 요약하기: groupby', 'pandas ① 시작하기: 표 살펴보기', 'pandas ② 열·행 고르기와 조건', '파일 불러오기·저장 (pandas)', 'pandas ③ 결측치 다루기', 'pandas ④ 중복·자료형·값 바꾸기', 'pandas ⑤ 텍스트 정제 ① .str 기본', 'pandas ⑥ 텍스트 정제 ② 정규식', 'pandas ⑦ 날짜·시간 정제', 'pandas ⑧ 프로젝트 ① 고객 명단 정리 (단계별)', 'pandas 종합 연습 (정제)'] },
   { name: '3단계 합치고 요약하기', goal: '여러 표를 하나로 묶고 질문에 답하는 요약표를 만들어요. 뒤쪽 실무 단원에서 매일 쓰는 코드를 손에 익혀요.',
-    categories: ['pandas apply·lambda', 'pandas 합치기 ① merge 기본', 'pandas 합치기 ② 조인 종류와 함정', 'pandas 피벗·기간 집계', 'pandas 종합 연습 (분석)', 'pandas 합치기 ③ 매출 분석 프로젝트', 'pandas 실무 ① 조회·메서드 체이닝', 'pandas 실무 ② 순위·이전 값·누적', 'pandas 실무 ③ 시계열', 'pandas 실무 ④ 모양 바꾸기·구간', 'pandas 실무 ⑤ 검수와 큰 데이터', 'pandas 실무 ⑥ 프로젝트: RFM·코호트·퍼널'] },
+    categories: ['pandas 입문 ⑤ groupby 한 걸음 더: 조건과 그룹 안 계산', 'pandas 입문 ⑥ 표 합치기: merge·concat', 'pandas 입문 ⑦ 표 모양 바꾸기: pivot·melt', 'pandas 합치기 ① merge 기본', 'pandas 합치기 ② 조인 종류와 함정', 'pandas 피벗·기간 집계', 'pandas apply·lambda', 'pandas 종합 연습 (분석)', 'pandas 합치기 ③ 매출 분석 프로젝트', 'pandas 실무 ① 조회·메서드 체이닝', 'pandas 실무 ② 순위·이전 값·누적', 'pandas 실무 ③ 시계열', 'pandas 실무 ④ 모양 바꾸기·구간', 'pandas 실무 ⑤ 검수와 큰 데이터', 'pandas 실무 ⑥ 프로젝트: RFM·코호트·퍼널', 'pandas 실무 ⑦ 숫자가 틀어지는 흔한 함정', 'pandas 실무 ⑧ 모의 과제: 질문만 보고 풀기', 'pandas 실무 ⑨ 프로젝트: 월간 매출 보고서'] },
   { name: '4단계 데이터 가져오기 — SQL·JSON·HTML', goal: '실제 데이터는 CSV로만 오지 않아요. DB, API 응답, 웹 페이지에서 표를 만들어요.',
     categories: ['파이썬에서 SQL 쓰기 (sqlite3)', 'JSON·HTML·로그 다루기'] },
   { name: '5단계 시각화와 탐색 (EDA)', goal: '모델보다 먼저 그려 봐요. 데이터가 하는 이야기를 찾고 전달해요.',

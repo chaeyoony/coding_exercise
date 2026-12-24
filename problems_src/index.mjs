@@ -54,6 +54,7 @@ import pracMlIntro from './prac_mlintro.mjs';
 import pracScipy from './prac_scipy.mjs';
 import pracDlIntro from './prac_dlintro.mjs';
 import pracModels from './prac_models.mjs';
+import pracPdIntro from './prac_pdintro.mjs';
 
 // 확장 문제는 id 가 없는 원본이라 여기서 순서대로 번호를 붙인다. (순서를 바꾸면 번호가 달라지니 새 문제는 맨 뒤에 추가)
 const numbered = (list, prefix, start) => list.map((x, i) => ({ ...x, id: `${prefix}-${String(start + i).padStart(3, '0')}` }));
@@ -88,6 +89,6 @@ export default [
   ...python, ...python2, ...numbered([...python3, ...python4], 'py', 24),
   ...numbered([...pycourse1, ...pycourse2, ...pycourse3, ...pybasic, ...pyfunc, ...pyfunc2, ...pyclass, ...pylater, ...pyproject, ...pyclass11, ...pyclass11b, ...pylambda, ...pyquiz, ...pyquiz2, ...pywb, ...pywbquiz, ...pyerr, ...pynumpy, ...pyprac], 'py', 128),
   ...ds, ...ds2, ...numbered(ds3, 'ds', 401), ...numbered(dsml, 'ds', 501), ...numbered(dsdl, 'ds', 601), ...numbered(dspandas, 'ds', 701), ...numbered(dsstats, 'ds', 801), ...numbered(mpairDs, 'ds', 901), ...numbered(mtextDs, 'ds', 931), ...numbered(vizDs, 'ds', 961), ...numbered(dspro, 'ds', 1001), ...numbered(mregDs, 'ds', 1101),
-  ...numbered(pracNumpy, 'ds', 1201), ...numbered(pracPandas, 'ds', 1251), ...numbered(pracSklearn, 'ds', 1311), ...numbered(pracDl, 'ds', 1351), ...numbered(pracMlIntro, 'ds', 1401), ...numbered(pracScipy, 'ds', 1431), ...numbered(pracDlIntro, 'ds', 1481), ...numbered(pracModels, 'ds', 1521),
+  ...numbered(pracNumpy, 'ds', 1201), ...numbered(pracPandas, 'ds', 1251), ...numbered(pracSklearn, 'ds', 1311), ...numbered(pracDl, 'ds', 1351), ...numbered(pracMlIntro, 'ds', 1401), ...numbered(pracScipy, 'ds', 1431), ...numbered(pracDlIntro, 'ds', 1481), ...numbered(pracModels, 'ds', 1521), ...numbered(pracPdIntro, 'ds', 1561),
   ...r, ...r2, ...numbered([...r3, ...r4], 'r', 301), ...numbered(rmore, 'r', 501), ...numbered(rstats, 'r', 601), ...numbered(rerr, 'r', 701), ...numbered([...rmatrix, ...rclean, ...rproj4], 'r', 801), ...numbered(mpairR, 'r', 1001), ...numbered(mtextR, 'r', 1031), ...numbered(vizR, 'r', 1061), ...numbered(mregR, 'r', 1101),
 ].map(move).filter(p => !(p.track === 'python' && (p.quiz || p.predict)));

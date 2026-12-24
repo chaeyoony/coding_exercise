@@ -763,6 +763,46 @@ rng = np.random.default_rng(0)       # 요즘 권장 방식 (재현 가능한 �
 rng.normal(0, 1, 3); rng.integers(0, 10, 3); rng.choice([1, 2, 3], 2)
 np.random.seed(0); np.random.randn(2)   # 옛 방식 (표준정규분포)</pre>
 `),
+  n('ds-pandas-intro', 'ds', 'pandas 첫걸음 (SQL 과 나란히)', `
+<p>SQL 을 알면 pandas 의 절반은 이미 아는 거예요. 하는 일은 같고 <b>적는 순서</b>가 달라요. SQL 은 한 문장, pandas 는 한 단계씩 이어 써요.</p>
+<h3>SQL 과 pandas 짝 맞추기</h3>
+<table class="t"><thead><tr><th>SQL</th><th>pandas</th></tr></thead><tbody>
+<tr><td><code>SELECT a, b</code></td><td><code>df[["a", "b"]]</code></td></tr>
+<tr><td><code>WHERE a &gt; 3 AND b = 'x'</code></td><td><code>df[(df["a"] &gt; 3) &amp; (df["b"] == "x")]</code></td></tr>
+<tr><td><code>IN</code> / <code>NOT IN</code></td><td><code>df["a"].isin([..])</code> / <code>~df["a"].isin([..])</code></td></tr>
+<tr><td><code>IS NULL</code></td><td><code>df["a"].isna()</code></td></tr>
+<tr><td><code>COALESCE(a, 0)</code></td><td><code>df["a"].fillna(0)</code></td></tr>
+<tr><td><code>CASE WHEN</code></td><td><code>np.where(조건, 참, 거짓)</code></td></tr>
+<tr><td><code>ORDER BY a DESC LIMIT 5</code></td><td><code>df.sort_values("a", ascending=False).head(5)</code></td></tr>
+<tr><td><code>GROUP BY</code> + <code>SUM</code></td><td><code>df.groupby("a")["b"].sum().reset_index()</code></td></tr>
+<tr><td><code>HAVING</code></td><td>요약표에 조건을 한 번 더</td></tr>
+<tr><td><code>LEFT JOIN</code></td><td><code>a.merge(b, on="key", how="left")</code></td></tr>
+<tr><td><code>UNION ALL</code></td><td><code>pd.concat([a, b], ignore_index=True)</code></td></tr>
+<tr><td><code>SUM() OVER (PARTITION BY a)</code></td><td><code>df.groupby("a")["b"].transform("sum")</code></td></tr>
+<tr><td><code>LAG(b)</code></td><td><code>df.groupby("a")["b"].shift(1)</code></td></tr>
+</tbody></table>
+<h3>여러 요약을 한 번에</h3>
+<pre class="out">df.groupby("store").agg(
+    orders=("order_id", "count"),     # 새 이름=("열", "계산")
+    sales=("amount", "sum"),
+    people=("cust_id", "nunique"),    # 서로 다른 개수
+).reset_index()</pre>
+<h3>엑셀 파일 읽고 쓰기</h3>
+<p class="muted">이 사이트의 브라우저 안에는 엑셀 파일이 없어서 문제로는 못 냈어요. 내 컴퓨터나 Colab 에서 그대로 쓰면 돼요. (<code>pip install openpyxl</code> 이 필요할 수 있어요)</p>
+<pre class="out">df = pd.read_excel("매출.xlsx")                       # 첫 번째 시트
+df = pd.read_excel("매출.xlsx", sheet_name="3월", skiprows=2)
+all_sheets = pd.read_excel("매출.xlsx", sheet_name=None)  # 모든 시트 {이름: 표}
+df = pd.concat([t.assign(시트=name) for name, t in all_sheets.items()], ignore_index=True)
+df.to_excel("결과.xlsx", index=False)                 # index=False 를 빼면 번호 열이 생겨요
+pd.read_csv("파일.csv", encoding="cp949")             # 한글이 깨지면</pre>
+<h3>SQL 과 다른 점</h3>
+<ul>
+<li>같다는 <code>==</code>, 그리고는 <code>&amp;</code>, 또는은 <code>|</code>. 조건마다 괄호를 써요.</li>
+<li><code>groupby</code> 는 <b>빈 값 그룹을 버려요</b>. 남기려면 <code>dropna=False</code></li>
+<li><code>!=</code> 조건에 <b>빈 값이 들어가요</b>. SQL 에서는 빠져요.</li>
+<li><code>merge</code> 의 기본값은 inner. <code>how</code> 를 늘 적으세요.</li>
+<li>결과를 변수에 담지 않으면 바뀌지 않아요: <code>df["a"] = df["a"].fillna(0)</code></li>
+</ul>`),
   n('ds-pandas', 'ds', 'pandas 기초', `
 <h3>기본 형태</h3><pre class="out">import pandas as pd
 df.head(), df.shape, df.dtypes, df.describe()
@@ -1980,6 +2020,16 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "pandas 입문 ① 표와 친해지기": ["ds-pandas-intro"],
+  "pandas 입문 ② 골라내기: SELECT·WHERE·ORDER BY": ["ds-pandas-intro"],
+  "pandas 입문 ③ 고치고 새로 만들기": ["ds-pandas-intro"],
+  "pandas 입문 ④ 묶어서 요약하기: groupby": ["ds-pandas-intro"],
+  "pandas 입문 ⑤ groupby 한 걸음 더: 조건과 그룹 안 계산": ["ds-pandas-intro"],
+  "pandas 입문 ⑥ 표 합치기: merge·concat": ["ds-pandas-intro"],
+  "pandas 입문 ⑦ 표 모양 바꾸기: pivot·melt": ["ds-pandas-intro"],
+  "pandas 실무 ⑦ 숫자가 틀어지는 흔한 함정": ["ds-pandas-intro","ds-pandas-work"],
+  "pandas 실무 ⑧ 모의 과제: 질문만 보고 풀기": ["ds-pandas-intro","ds-pandas-work"],
+  "pandas 실무 ⑨ 프로젝트: 월간 매출 보고서": ["ds-pandas-intro","ds-pandas-work"],
   "모델 알기 ① 선형 회귀와 릿지": ["ds-models","ds-ml-intro"],
   "모델 알기 ② 로지스틱 회귀": ["ds-models","ds-ml-intro"],
   "모델 알기 ③ K-최근접 이웃 (KNN)": ["ds-models","ds-ml-intro"],

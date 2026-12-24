@@ -44,8 +44,8 @@ npm run serve        # http://localhost:8080
 
 ## 알려진 한계
 - PyTorch/TensorFlow 는 브라우저에서 돌릴 수 없습니다. 'DL ①~④' 는 numpy 로 원리를 구현하고, 'PyTorch 실전'·'TensorFlow 실전' 은 자주 쓰는 문법만 같은 동작으로 만든 연습용 엔진(`site/py/lite/`)으로 실행합니다. 진짜 라이브러리와 답이 같은지는 `tools/check_real_dl.py` 로 확인합니다.
-- 입문 튜토리얼은 `problems_src/prac_mlintro.mjs`(머신러닝), `prac_scipy.mjs`(통계 검정), `prac_dlintro.mjs`(딥러닝), `prac_models.mjs`(모델 알기) 입니다. 코드 안의 `{{정답}}` 이 처음 코드에서 빈칸(`____`)이 됩니다.
-- 실무 손풀기 단원(`problems_src/prac_*.mjs`)의 기대값은 `practice_values.mjs` 에 있습니다. 새 문제는 빌드에서 나온 "기대값 undefined" 값을 `node tools/fillvals.mjs build.log practice_values.mjs` 로 채운 뒤 눈으로 확인합니다. `web_orders`, `web_events`, `daily_sales`, `exam_scores`, `shop_test`, `coffee`, `bike_rental`, `member_visits` 는 `tools/gen_prac.mjs` 로 만든 가상 자료입니다.
+- 입문 튜토리얼은 `problems_src/prac_mlintro.mjs`(머신러닝), `prac_scipy.mjs`(통계 검정), `prac_dlintro.mjs`(딥러닝), `prac_models.mjs`(모델 알기), `prac_pdintro.mjs`(pandas) 입니다. 코드 안의 `{{정답}}` 이 처음 코드에서 빈칸(`____`)이 됩니다.
+- 실무 손풀기 단원(`problems_src/prac_*.mjs`)의 기대값은 `practice_values.mjs` 에 있습니다. 새 문제는 빌드에서 나온 "기대값 undefined" 값을 `node tools/fillvals.mjs build.log practice_values.mjs` 로 채운 뒤 눈으로 확인합니다. `web_orders`, `web_events`, `daily_sales`, `exam_scores`, `shop_test`, `coffee`, `bike_rental`, `member_visits`, `cafe_sales`, `cafe_stores` 는 `tools/gen_prac.mjs` 로 만든 가상 자료입니다.
 - 데이터사이언스 탭은 11단계 커리큘럼입니다. 순서는 `site/js/tracks.js` 의 `DS_STAGES` 에서 바꿉니다. NumPy 문제는 번호(`py-…`)를 그대로 둔 채 파이썬 탭에서 옮겼습니다(`problems_src/index.mjs` 의 `MOVE`).
 - `seaborn` 은 Pyodide 배포판에 없어 PyPI 휠을 `site/vendor/` 에 넣고 `pyodide-lock.json` 에 항목을 추가했습니다.
 - 회귀 단원(`problems_src/mreg.mjs`)은 파이썬과 R 정답이 서로 일치해야 빌드가 통과합니다. `anscombe`, `attitude`, `longley` 는 R 기본 `datasets` 패키지의 자료(longley 는 열 이름만 짧게 바꿈)이고, `reg_*.csv` 는 `tools/gen_reg.mjs` 로 만든 가상 자료입니다.
