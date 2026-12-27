@@ -107,15 +107,22 @@ function catGoalHtml(p) {
   });
   if (!rows.length) return '';
   const left = rows.reduce((s, r) => s + Math.max(0, r.target - r.done), 0);
-  return `<div class="pprog-row goal catgoal"><span><b>🎯 오늘 단원 목표</b>${g.pct < 100 ? ` <span class="muted">(단원마다 ${g.pct}%까지)</span>` : ''}</span>
-      <span class="${left ? 'muted' : 'goal-done'}">${left ? `목표까지 ${left}문제 남음` : '🎉 단원 목표 달성!'}</span></div>
-    ${rows.map(r => {
+  // 단원이 많아도 화면을 차지하지 않게 한 줄로 접어 두고, 누르면 단원별로 펼쳐 본다
+  const total = rows.reduce((a, r) => a + r.target, 0);
+  const okN = rows.filter(r => r.done >= r.target).length;
+  const now = rows.find(r => r.cat === p.category) || rows.find(r => r.done < r.target);
+  return `<details class="catgoal"${catOpen ? ' open' : ''}><summary><span class="pprog-row goal"><span><b>🎯 오늘 단원 목표</b> <span class="muted">${g.pct < 100 ? `(단원마다 ${g.pct}%까지) ` : ''}${okN} / ${rows.length}단원 완료${now ? ` · ${esc(now.cat)} ${now.done} / ${now.target}` : ''}</span></span>
+      <span class="${left ? 'muted' : 'goal-done'}">${left ? `목표까지 ${left}문제 남음` : '🎉 단원 목표 달성!'}</span></span>
+      <span class="bar goalbar"><i style="width:${Math.floor(100 * (total - left) / total)}%"></i></span></summary>
+    <div class="catrows">${rows.map(r => {
       const ok = r.done >= r.target;
-      const name = !ok && r.next ? `<a href="#/p/${r.next.id}" title="이 단원의 안 푼 문제로">${esc(r.cat)}</a>` : esc(r.cat);
-      return `<div class="pprog-row catrow"><span>${ok ? '✓ ' : ''}${name}</span><span class="${ok ? 'goal-done' : 'muted'}">${r.done} / ${r.target}문제</span></div>
-      <div class="bar goalbar"><i style="width:${Math.min(100, Math.round(100 * r.done / r.target))}%"></i></div>`;
-    }).join('')}`;
+      const name = !ok && r.next ? `<a href="#/p/${r.next.id}" title="${esc(r.cat)} — 안 푼 문제로 가기">${esc(r.cat)}</a>` : esc(r.cat);
+      return `<div class="catrow${r.cat === p.category ? ' here' : ''}"><div class="pprog-row"><span title="${esc(r.cat)}">${ok ? '✓ ' : ''}${name}</span><span class="${ok ? 'goal-done' : 'muted'}">${r.done} / ${r.target}문제</span></div>
+      <div class="bar goalbar"><i style="width:${Math.min(100, Math.round(100 * r.done / r.target))}%"></i></div></div>`;
+    }).join('')}</div></details>`;
 }
+let catOpen = false;   // 펼쳐 둔 상태는 다음 문제로 가도 그대로
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.catgoal')) catOpen = e.target.open; }, true);
 function openGoalDialog(p) {
   const g = readGoal(p), cg = readCatGoal(p);
   const lists = catLists(p);
