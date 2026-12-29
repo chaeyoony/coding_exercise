@@ -26,6 +26,19 @@ async function writeData(datasets) {
   }
 }
 
+// 문제에 딸린 진짜 파일(site/files)을 R 의 작업 폴더에 넣는다. 실행할 때마다 원본으로 되돌린다
+const fileCache = {};
+async function putFiles(names) {
+  for (const n of names || []) {
+    if (!fileCache[n]) {
+      const res = await fetch(new URL('../../files/' + n, import.meta.url));
+      if (!res.ok) throw new Error('파일을 불러오지 못했어요: ' + n);
+      fileCache[n] = new Uint8Array(await res.arrayBuffer());
+    }
+    await webR.FS.writeFile('/home/web_user/' + n, fileCache[n].slice());   // 넘긴 버퍼는 엔진이 가져가므로 복사본을 준다
+  }
+}
+
 const rq = s => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 
 // 그래프를 그리면서 동시에 화면 그림(PNG)을 받아 온다. 채점에 쓰는 데이터는 R 쪽에서 JSON 으로 돌려준다.
@@ -60,6 +73,7 @@ async function run(kind, p, status) {
     status?.('실행 중…');
     const job = (async () => {
       await writeData(p.datasets);
+      await putFiles(p.files);
       await webR.FS.writeFile('/tmp/user.R', enc.encode(p.code));
       let call;
       if (kind === 'script') {

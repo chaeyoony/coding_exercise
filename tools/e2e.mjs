@@ -23,7 +23,7 @@ async function attempt(id, code, btn, pg = page) {
 }
 const sol = id => JSON.parse(fs.readFileSync(`site/problems/${id}.json`, 'utf8')).solution;
 
-const QUEUE = ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647', 'ds-1003', 'ds-1021', 'ds-1034', 'ds-1049', 'ds-1055', 'ds-1132', 'r-1116', 'r-1103', 'ds-1206', 'ds-1262', 'ds-1311', 'ds-1366', 'ds-1385', 'ds-1409', 'ds-1427', 'ds-1435', 'ds-1470', 'ds-1493', 'ds-1511', 'ds-1534', 'ds-1538', 'ds-1550', 'ds-1584', 'ds-1600', 'ds-1608', 'ds-1629', 'ds-1635', 'ds-1640', 'ds-1644', 'ds-1649', 'ds-1660', 'ds-1675', 'ds-1695', 'ds-1701', 'ds-1039'];
+const QUEUE = ['sql-007', 'py-011', 'ds-006', 'ds-203', 'r-106', 'r-008', 'r-215', 'r-226', 'r-224', 'py-092', 'ds-453', 'r-310', 'py-130', 'py-141', 'py-185', 'py-447', 'py-475', 'r-501', 'r-513', 'r-615', 'r-647', 'ds-1003', 'ds-1021', 'ds-1034', 'ds-1049', 'ds-1055', 'ds-1132', 'r-1116', 'r-1103', 'ds-1206', 'ds-1262', 'ds-1311', 'ds-1366', 'ds-1385', 'ds-1409', 'ds-1427', 'ds-1435', 'ds-1470', 'ds-1493', 'ds-1511', 'ds-1534', 'ds-1538', 'ds-1550', 'ds-1584', 'ds-1600', 'ds-1608', 'ds-1629', 'ds-1635', 'ds-1640', 'ds-1644', 'ds-1649', 'ds-1660', 'ds-1675', 'ds-1695', 'ds-1701', 'ds-1039', 'r-1172', 'r-1175', 'r-1184', 'r-1195', 'r-1214', 'r-1229', 'r-1236'];
 const queueDone = Promise.all([0, 1, 2].map(async () => {
   const pg = await (await browser.newContext()).newPage();
   for (let id; (id = QUEUE.shift());) {
@@ -306,6 +306,31 @@ check('데이터사이언스: 첫 단원이 NumPy ①', (await page.locator('det
   await pg.goto(base); await pg.waitForSelector('.card .play');
   const href = await pg.locator('.card', { hasText: '데이터사이언스' }).locator('.play').first().getAttribute('href');
   check('기록 지우기: 이어서 풀기가 NumPy 문제를 가리킴', np.some(p => href.endsWith('/' + p.id)), href);
+  await pg.context().close();
+}
+// 목표 창: 다 푼 단원은 목록에 없고, 오늘 목표로 골라 다 푼 단원의 달성 기록은 남는다
+{
+  const idx = JSON.parse(fs.readFileSync('site/problems/index.json', 'utf8')).problems.filter(p => p.track === 'r');
+  const cats = [...new Set(idx.map(p => p.category))], [A, B] = cats, of = c => idx.filter(p => p.category === c).map(p => p.id);
+  const pg = await (await browser.newContext()).newPage();
+  const solve = ids => pg.evaluate(ids => { const k = 'practice-platform:v1', m = JSON.parse(localStorage.getItem(k) || '{}'); m.solved = Object.fromEntries(ids.map(i => [i, 1])); localStorage.setItem(k, JSON.stringify(m)); }, ids);
+  const open = async () => { await pg.reload(); await pg.waitForSelector('#pprog [data-goal]'); await pg.click('#pprog [data-goal]'); return pg.locator('.gcats label > span:first-of-type').allInnerTexts(); };
+  const has = (list, c) => list.some(t => t.replace(/ ← 지금 단원$/, '').trim() === c);
+  await pg.goto(base + 'p/' + of(B)[0]); await pg.waitForSelector('#pprog');
+  await solve(of(A));
+  let l = await open();
+  check('목표 창: 다 푼 단원은 안 보임', !has(l, A) && has(l, B) && l.length === cats.length - 1 && (await pg.innerText('.gdone')).includes('1개'), l.slice(0, 3).join());
+  await pg.locator('.gcats .here input').check(); await pg.click('#gsave');
+  await solve([...of(A), ...of(B)]);
+  l = await open();
+  check('목표 창: 방금 다 푼 단원도 빠짐', !has(l, B) && l.length === cats.length - 2);
+  await pg.fill('#gpct', '50'); await pg.click('#gsave');
+  check('목표 창: 다시 저장해도 오늘 달성한 단원은 남음', (await pg.locator('.catrow').count()) === 1 && /단원 목표 달성/.test(await pg.innerText('#pprog')));
+  await solve(idx.map(p => p.id));
+  l = await open();
+  check('목표 창: 모두 풀었으면 안내가 보임', !l.length && (await pg.innerText('.gcats')).includes('모두 풀었어요'));
+  await pg.click('#goff');
+  check('목표 창: 모두 끄기는 달성한 단원도 지움', (await pg.locator('.catrow').count()) === 0);
   await pg.context().close();
 }
 // NumPy 결과를 배열 모양(격자)으로 보여 준다

@@ -125,8 +125,11 @@ let catOpen = false;   // 펼쳐 둔 상태는 다음 문제로 가도 그대로
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.catgoal')) catOpen = e.target.open; }, true);
 function openGoalDialog(p) {
   const g = readGoal(p), cg = readCatGoal(p);
-  const lists = catLists(p);
-  const all = lists.flatMap(c => c.list);
+  const every = catLists(p), all = every.flatMap(c => c.list);
+  // 다 푼 단원은 고를 필요가 없으니 숨긴다. 단, 오늘 목표로 골라서 다 푼 단원은 달성 기록이 사라지지 않게 저장할 때 그대로 둔다
+  const isDone = c => c.list.every(x => store.isSolved(x.id));
+  const lists = every.filter(c => !isDone(c)), kept = every.filter(c => isDone(c) && cg.cats.includes(c.cat)).map(c => c.cat);
+  const nDone = every.length - lists.length;
   const now = all.length ? (100 * all.filter(x => store.isSolved(x.id)).length / all.length).toFixed(1) : 0;
   const stages = TRACKS.find(t => t.id === p.track).stages || [];
   const d = document.createElement('dialog');
@@ -135,12 +138,13 @@ function openGoalDialog(p) {
     <p class="muted">둘 중 하나만 정해도 되고, 둘 다 정해도 돼요. 목표는 오늘까지만 유지돼요.</p>
     <label class="gline"><b>전체 진행률</b> <span><input id="gpct" type="number" min="0" max="100" step="any" inputmode="decimal" value="${g.today && g.pct ? g.pct : ''}" placeholder="예: ${Math.min(100, Math.ceil(now) + 5)}"> %까지 <span class="muted">(지금 ${now}%)</span></span></label>
     <label class="gline"><b>단원별</b> <span>고른 단원을 <input id="gcpct" type="number" min="1" max="100" step="any" inputmode="decimal" value="${cg.pct}"> %까지</span></label>
+    ${nDone ? `<p class="muted gdone">다 푼 단원 ${nDone}개는 목록에서 뺐어요.</p>` : ''}
     <div class="gcats">${lists.map((c, i) => {
       const st = stages.find(s => s.categories.includes(c.cat));
       const head = st && !lists.slice(0, i).some(x => st.categories.includes(x.cat)) ? `<div class="gstage">${esc(st.name)}</div>` : '';
       const done = c.list.filter(x => store.isSolved(x.id)).length;
       return `${head}<label class="${c.cat === p.category ? 'here' : ''}"><input type="checkbox" name="gcat" value="${i}" ${cg.cats.includes(c.cat) ? 'checked' : ''}> <span>${esc(c.cat)}${c.cat === p.category ? ' <b>← 지금 단원</b>' : ''}</span><span class="muted">${done} / ${c.list.length}</span></label>`;
-    }).join('')}</div>
+    }).join('') || '<p class="muted">단원을 모두 풀었어요! 🎉</p>'}</div>
     <div class="gbtns"><button type="button" id="goff">목표 모두 끄기</button><span></span><button type="button" id="gcancel">취소</button><button type="submit" class="primary" id="gsave">저장</button></div></form>`;
   document.body.append(d);
   const close = () => d.close();
@@ -152,7 +156,7 @@ function openGoalDialog(p) {
     const pg = document.getElementById('pprog'); if (pg && progP) pg.innerHTML = progHtml(progP);
   };
   const num = id => Math.max(0, Math.min(100, Number(d.querySelector(id).value) || 0));
-  d.querySelector('form').onsubmit = () => save(num('#gpct'), num('#gcpct') || 100, [...d.querySelectorAll('[name=gcat]:checked')].map(x => lists[x.value].cat));
+  d.querySelector('form').onsubmit = () => save(num('#gpct'), num('#gcpct') || 100, [...kept, ...[...d.querySelectorAll('[name=gcat]:checked')].map(x => lists[x.value].cat)]);
   d.querySelector('#goff').onclick = () => { save(0, 100, []); close(); };
   d.querySelector('#gcancel').onclick = close;
   d.showModal();

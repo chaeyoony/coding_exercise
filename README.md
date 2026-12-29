@@ -44,10 +44,10 @@ npm run serve        # http://localhost:8080
 
 ## 알려진 한계
 - PyTorch/TensorFlow 는 브라우저에서 돌릴 수 없습니다. 'DL ①~④' 는 numpy 로 원리를 구현하고, 'PyTorch 실전'·'TensorFlow 실전' 은 자주 쓰는 문법만 같은 동작으로 만든 연습용 엔진(`site/py/lite/`)으로 실행합니다. 진짜 라이브러리와 답이 같은지는 `tools/check_real_dl.py` 로 확인합니다.
-- 입문 튜토리얼은 `problems_src/prac_mlintro.mjs`(머신러닝), `prac_scipy.mjs`(통계 검정), `prac_dlintro.mjs`(딥러닝), `prac_models.mjs`(모델 알기), `prac_pdintro.mjs`(pandas) 입니다. `prac_real.mjs` 는 `site/files/` 의 실제 파일을 직접 읽는 프로젝트입니다. 코드 안의 `{{정답}}` 이 처음 코드에서 빈칸(`____`)이 됩니다.
+- 입문 튜토리얼은 `problems_src/prac_mlintro.mjs`(머신러닝), `prac_scipy.mjs`(통계 검정), `prac_dlintro.mjs`(딥러닝), `prac_models.mjs`(모델 알기), `prac_pdintro.mjs`(pandas) 입니다. `prac_real.mjs` 는 `site/files/` 의 실제 파일을 직접 읽는 프로젝트이고, `prac_realr.mjs` 는 같은 프로젝트의 R 판입니다(값이 같아야 하는 문제는 빌드에서 파이썬 정답과 대조). 코드 안의 `{{정답}}` 이 처음 코드에서 빈칸(`____`)이 됩니다.
 - 실무 손풀기 단원(`problems_src/prac_*.mjs`)의 기대값은 `practice_values.mjs` 에 있습니다. 새 문제는 빌드에서 나온 "기대값 undefined" 값을 `node tools/fillvals.mjs build.log practice_values.mjs` 로 채운 뒤 눈으로 확인합니다. `web_orders`, `web_events`, `daily_sales`, `exam_scores`, `shop_test`, `coffee`, `bike_rental`, `member_visits`, `cafe_sales`, `cafe_stores` 는 `tools/gen_prac.mjs` 로 만든 가상 자료입니다.
 - 데이터사이언스 탭은 11단계 커리큘럼입니다. 순서는 `site/js/tracks.js` 의 `DS_STAGES` 에서 바꿉니다. NumPy 문제는 번호(`py-…`)를 그대로 둔 채 파이썬 탭에서 옮겼습니다(`problems_src/index.mjs` 의 `MOVE`).
-- 문제에 `files: ['bank.csv']` 를 적으면 `site/files/` 의 파일을 실행 폴더에 넣어 줍니다(파이썬만). 파일을 바꾸면 `node tools/gen_files.mjs` 로 미리보기(`index.json`)를 다시 만드세요. 지금 들어 있는 파일은 수업용으로 받은 공개 예제 자료(iris, diamonds, Pima diabetes, UCI Bank Marketing, Bike Sharing, 기상 관측 표본 등)입니다.
+- 문제에 `files: ['bank.csv']` 를 적으면 `site/files/` 의 파일을 실행 폴더에 넣어 줍니다(파이썬과 R). 파일을 바꾸면 `node tools/gen_files.mjs` 로 미리보기(`index.json`)를 다시 만드세요. 지금 들어 있는 파일은 수업용으로 받은 공개 예제 자료(iris, diamonds, Pima diabetes, UCI Bank Marketing, Bike Sharing, 기상 관측 표본 등)입니다.
 - `openpyxl`, `et-xmlfile` 도 `seaborn` 과 같은 방법으로 넣었습니다(엑셀 읽기용).
 - `seaborn` 은 Pyodide 배포판에 없어 PyPI 휠을 `site/vendor/` 에 넣고 `pyodide-lock.json` 에 항목을 추가했습니다.
 - 회귀 단원(`problems_src/mreg.mjs`)은 파이썬과 R 정답이 서로 일치해야 빌드가 통과합니다. `anscombe`, `attitude`, `longley` 는 R 기본 `datasets` 패키지의 자료(longley 는 열 이름만 짧게 바꿈)이고, `reg_*.csv` 는 `tools/gen_reg.mjs` 로 만든 가상 자료입니다.

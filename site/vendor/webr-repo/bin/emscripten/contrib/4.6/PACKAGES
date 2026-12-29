@@ -488,3 +488,64 @@ License: MIT + file LICENSE
 MD5sum: 83445396fcda8e37120348484c244f63
 Built: R 4.6.0; ; 2026-05-14 11:12:30 UTC; unix
 File: viridisLite_0.4.3.tgz
+
+Package: readxl
+Version: 1.5.0.1
+Depends: R (>= 4.1)
+Imports: cellranger, tibble (>= 2.0.1), utils
+LinkingTo: cpp11 (>= 0.5.5), progress
+Suggests: covr, knitr, rmarkdown, testthat (>= 3.1.6), withr
+License: MIT + file LICENSE
+MD5sum: f3e3ed8f0d6b58c1b15e090435da75d6
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-10-11 03:58:08 UTC;
+        unix
+File: readxl_1.5.0.1.tgz
+
+Package: jsonlite
+Version: 2.0.0
+Depends: methods
+Suggests: httr, vctrs, testthat, knitr, rmarkdown, R.rsp, sf
+License: MIT + file LICENSE
+MD5sum: 4c4a5b39fdf8d03ea1d194080827352e
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 09:48:20 UTC;
+        unix
+File: jsonlite_2.0.0.tgz
+
+Package: cellranger
+Version: 1.1.0
+Depends: R (>= 3.0.0)
+Imports: rematch, tibble
+Suggests: covr, testthat (>= 1.0.0), knitr, rmarkdown
+License: MIT + file LICENSE
+MD5sum: 12bf54b9cf642368f102082b41fa086d
+Built: R 4.6.0; ; 2026-05-12 19:37:47 UTC; unix
+File: cellranger_1.1.0.tgz
+
+Package: rematch
+Version: 2.0.0
+Suggests: covr, testthat
+License: MIT + file LICENSE
+MD5sum: 27a0471c253afb0c150399f831982eff
+Built: R 4.6.0; ; 2026-05-13 23:45:36 UTC; unix
+File: rematch_2.0.0.tgz
+
+Package: rpart
+Version: 4.1.27
+Priority: recommended
+Depends: R (>= 2.15.0), graphics, stats, grDevices
+Suggests: survival
+License: GPL-2 | GPL-3
+MD5sum: b4204cd55c1a852772c6a0dfad4d4410
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-14 01:33:30 UTC;
+        unix
+File: rpart_4.1.27.tgz
+
+Package: randomForest
+Version: 4.7-1.2
+Depends: R (>= 4.1.0), stats
+Suggests: RColorBrewer, MASS
+License: GPL (>= 2)
+MD5sum: 224c44132ba9853834153bdda3418cd3
+Built: R 4.6.0; wasm32-unknown-emscripten; 2026-05-13 22:12:05 UTC;
+        unix
+File: randomForest_4.7-1.2.tgz

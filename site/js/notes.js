@@ -1869,6 +1869,46 @@ lm(y ~ x); coef(fit)[2]                  # 회귀 기울기</pre>
 # 4) 분석: 상관계수 → 검정(p-value) → 회귀 기울기
 # 5) 해석: 상관은 인과가 아니에요. 규모(종사자 수)를 비율로 바꿔 다시 확인</pre>
 `),
+  n('r-files', 'r', 'R 파일 불러오기 한눈에', `
+<p>파일을 받으면 <b>① 메모장으로 앞부분 보기 → ② 알맞게 읽기 → ③ 점검하기</b> 순서로 해요.</p>
+<h3>파일 모양마다 읽는 법</h3>
+<table class="t"><thead><tr><th>파일을 열어 보니</th><th>R</th><th>파이썬에서는</th></tr></thead><tbody>
+<tr><td>쉼표로 나뉨</td><td><code>read.csv("a.csv")</code></td><td><code>pd.read_csv("a.csv")</code></td></tr>
+<tr><td>세미콜론 <code>;</code> 이나 <code>#</code></td><td><code>read.csv("a.csv", sep = ";")</code></td><td><code>sep=";"</code></td></tr>
+<tr><td><code>[{...}, {...}]</code></td><td><code>jsonlite::fromJSON("a.json")</code></td><td><code>pd.read_json("a.json")</code></td></tr>
+<tr><td>엑셀</td><td><code>readxl::read_excel("a.xlsx", sheet = "Sheet1")</code></td><td><code>pd.read_excel("a.xlsx")</code></td></tr>
+<tr><td>한글이 깨짐</td><td><code>read.csv("a.csv", fileEncoding = "CP949")</code></td><td><code>encoding="cp949"</code></td></tr>
+</tbody></table>
+<h3>R 의 읽은 다음 점검</h3>
+<pre class="out">dim(df)                # 열이 1개면 구분자가 다른 것
+head(df)
+str(df)                # 열마다 자료형
+colSums(is.na(df))     # 빈 값
+sum(duplicated(df))    # 똑같은 줄
+summary(df)            # 0이나 999처럼 이상한 값</pre>
+<h3>파일을 못 찾는다고 할 때</h3>
+<p><code>cannot open file</code> 은 파일이 <b>작업 폴더</b>에 없다는 뜻이에요. <code>getwd()</code> 로 지금 폴더를, <code>list.files()</code> 로 그 안의 파일을 확인하세요. RStudio 에서는 Session → Set Working Directory 로 바꿔요.</p>`),
+  n('r-ml', 'r', 'R 로 예측 모델 만들기', `
+<p>종류가 달라도 순서는 늘 같아요: <b>나누기 → 학습 → 예측 → 채점</b>.</p>
+<h3>훈련용과 시험용 나누기</h3>
+<pre class="out">set.seed(1)                        # 다시 실행해도 같은 줄
+test_id &lt;- sample(nrow(df), 45)    # 45줄 번호 뽑기
+train &lt;- df[-test_id, ]
+test  &lt;- df[test_id, ]</pre>
+<p>날짜가 있고 <b>미래를 맞히는</b> 문제라면 섞지 말고 날짜로 나눠요.</p>
+<h3>모델별 코드</h3>
+<table class="t"><thead><tr><th>모델</th><th>학습</th><th>예측</th></tr></thead><tbody>
+<tr><td>로지스틱 (둘 중 하나)</td><td><code>glm(y ~ ., data = train, family = binomial)</code></td><td><code>predict(m, test, type = "response")</code> 확률</td></tr>
+<tr><td>결정 트리</td><td><code>rpart(y ~ ., data = train, method = "class")</code></td><td><code>type = "class"</code> 종류, <code>"prob"</code> 확률</td></tr>
+<tr><td>랜덤 포레스트 (숫자)</td><td><code>randomForest(y ~ ., data = train)</code></td><td><code>predict(m, test)</code></td></tr>
+<tr><td>K-평균 (답 없이)</td><td><code>kmeans(scale(X), centers = 3, nstart = 10)</code></td><td><code>km$cluster</code></td></tr>
+</tbody></table>
+<h3>꼭 지킬 것</h3>
+<ul>
+<li>빈칸을 채울 중앙값도 <b>훈련 자료에서만</b> 구해요.</li>
+<li><b>예측하는 순간에 알 수 없는 열</b>은 빼요 (데이터 누수).</li>
+<li>평균으로 찍는 것 같은 <b>간단한 기준선</b>과 비교해요.</li>
+</ul>`),
   n('r-stats', 'r', 'R 통계 분석 정리', `
 <h3>데이터 준비</h3>
 <pre class="out">colnames(df) &lt;- new_names
@@ -2048,6 +2088,16 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "R 실전 데이터 ① 파일 불러오기 (csv·txt·json·엑셀)": ["r-files"],
+  "R 실전 데이터 ② 글자 정리하기 (regex_example_df)": ["r-files","r-text"],
+  "R 실전 데이터 ③ 학교 성적 보고서 (class_scores)": ["r-files","r-dplyr"],
+  "R 실전 데이터 ④ 자전거는 언제 많이 빌릴까 (bike_rental + bike_weather)": ["r-files","r-join","r-viz"],
+  "R 실전 데이터 ⑤ 서울과 대구의 여름 (AWS_sample)": ["r-files","r-dplyr","r-viz"],
+  "R 실전 데이터 ⑥ 다이아몬드 가격의 수수께끼 (diamonds)": ["r-files","r-dplyr","r-viz"],
+  "R 실전 데이터 ⑦ 붓꽃 종류 맞히기 (iris)": ["r-files","r-ml"],
+  "R 실전 데이터 ⑧ 당뇨 위험 찾기 (diabetes)": ["r-files","r-ml","r-reg"],
+  "R 실전 데이터 ⑨ 누구에게 전화할까 (bank)": ["r-files","r-ml","r-reg"],
+  "R 실전 데이터 ⑩ 자전거 수요 예측 (bike.json)": ["r-files","r-ml"],
   "실전 데이터 ① 파일 불러오기 (csv·txt·json·엑셀)": ["ds-files"],
   "실전 데이터 ② 글자 정리하기 (regex_example_df)": ["ds-files","ds-pandas-clean"],
   "실전 데이터 ③ 학교 성적 보고서 (class_scores)": ["ds-files","ds-pandas-intro"],
