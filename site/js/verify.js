@@ -23,7 +23,7 @@ async function verifyOne(p) {
   const datasets = await datasetsOf(p);
   const eng = ENGINES[TRACK_ENGINE[p.track]];
   await eng.ensure();
-  const base = { datasets, packages: p.packages || [], setup: p.setup || '' };
+  const base = { datasets, packages: p.packages || [], files: p.files || [], setup: p.setup || '' };
   const pub = { ...p };
   delete pub.cross;
   delete pub.verify;

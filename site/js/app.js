@@ -368,7 +368,19 @@ function renderTrack(id) {
 }
 
 // ---------- 문제 ----------
+// 직접 읽어야 하는 진짜 파일: 메모장으로 연 것처럼 앞부분을 그대로 보여 주고, 내려받을 수도 있게 한다
+let filesInfo = null;
+async function filePanel(p) {
+  if (!p.files?.length) return '';
+  filesInfo ??= await (await fetch('files/index.json')).json();
+  return `<h2>파일</h2><p class="muted" style="font-size:.9rem">코드와 같은 폴더에 들어 있는 파일이에요. 이름만 적으면 읽을 수 있어요.</p>${p.files.map(n => {
+    const f = filesInfo[n];
+    return `<details class="rawfile"><summary><b>${esc(n)}</b> 파일 열어 보기</summary><pre>${esc(f.head)}</pre>
+      <div class="muted" style="font-size:.85rem">${esc(f.note)} · ${f.kb.toLocaleString()} KB · <a href="files/${n}" download>내려받기</a></div></details>`;
+  }).join('')}`;
+}
 async function datasetPanel(p) {
+  if (p.files?.length) return await filePanel(p) + await datasetPanel({ ...p, files: null });
   if (!p.datasets?.length) return '';
   const parts = [];
   for (const name of p.datasets) {
@@ -759,7 +771,7 @@ function wireFlow(p, $code) {
       const tm = await import('./trace.js');
       const call = (document.getElementById('trcall')?.value || '').trim();
       const inputs = (document.getElementById('trinp')?.value || '').split('\n').filter((x, i, a) => x !== '' || i < a.length - 1);
-      const tr = await tm.runTrace({ code, call, inputs, engine: eng, datasets, packages: p.packages || [] }, msg => { $play.innerHTML = `<div class="status info">${esc(msg)}</div>`; });
+      const tr = await tm.runTrace({ code, call, inputs, engine: eng, datasets, packages: p.packages || [], files: p.files || [] }, msg => { $play.innerHTML = `<div class="status info">${esc(msg)}</div>`; });
       if (!tr.steps.length) {
         $play.innerHTML = `<div class="status info">실행된 줄이 없어요. ${tr.error ? esc(tr.error) : '함수만 정의했다면 위의 "불러 볼 식"에 함수를 부르는 식을 적어 보세요.'}</div>`;
       } else { $play.innerHTML = ''; active = true; $d.classList.add('tracing'); stopPlay = tm.mountPlayer($play, tr, code, { diagBox: $d, bottomBox: document.getElementById('trbottom') }); }
@@ -802,7 +814,7 @@ async function judge(p, eng, code, submit, $res, setStatus) {
   }
   const datasets = {};
   for (const n of p.datasets || []) datasets[n] = await loadCsv(n);
-  const base = { code, datasets, packages: p.packages || [], setup: p.setup || '' };
+  const base = { code, datasets, packages: p.packages || [], files: p.files || [], setup: p.setup || '' };
 
   if (p.cases) {
     const bad = checkCode(code, p.needs, p.forbids);   // 결과가 맞으면 통과. 연습용 문법 권유는 안내만 한다

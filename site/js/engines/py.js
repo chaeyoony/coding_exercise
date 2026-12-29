@@ -39,7 +39,7 @@ async function run(type, payload, status) {
     await ready;
     status?.('실행 중…');
     // 처음 불러오는 패키지 조합은 로딩 시간이 있어 넉넉히 기다린다
-    const key = [...(payload.packages || []), ...(Object.keys(payload.datasets || {}).length ? ['pandas'] : [])].sort().join(',');
+    const key = [...(payload.packages || []), ...(Object.keys(payload.datasets || {}).length ? ['pandas'] : []), ...(payload.files || [])].sort().join(',');
     const res = await call(type, payload, warmed.has(key) ? TIMEOUT : TIMEOUT * 4);
     warmed.add(key);
     return res.result;

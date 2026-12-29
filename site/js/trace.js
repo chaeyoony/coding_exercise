@@ -227,10 +227,10 @@ function framesHtml(s, prevS) {
   }).join('');
 }
 
-export async function runTrace({ code, call, inputs, engine, datasets, packages }, status) {
+export async function runTrace({ code, call, inputs, engine, datasets, packages, files }, status) {
   const names = Object.keys(datasets || {});
   const script = TRACER + `\n_trace_main(${JSON.stringify(code)}, ${JSON.stringify(call || '')}, ${JSON.stringify(inputs || [])}, ${JSON.stringify(names)})\n`;
-  const r = await engine.runScript({ code: script, prelude: '', datasets: datasets || {}, packages: packages || [] }, status);
+  const r = await engine.runScript({ code: script, prelude: '', datasets: datasets || {}, packages: packages || [], files: files || [] }, status);
   if (!r.ok) throw new Error(r.error || '실행하지 못했어요');
   const line = r.stdout.trim().split('\n').pop();
   return JSON.parse(line);

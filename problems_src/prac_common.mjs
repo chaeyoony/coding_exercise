@@ -24,9 +24,10 @@ export const tutor = ({ data: DATA, packages, ds: ds0 }) => (category, level, ti
   const solution = src.replace(BL, '$1'), starter = src.replace(BL, (_, a, b) => b ?? '____');
   const short = [...src.matchAll(BL)].filter(m => m[2] === undefined).map(m => m[1]);
   // 힌트 2단계: 빈칸마다 앞 글자만 보여 준다. 직접 쓰는 문제는 쓸 줄의 순서를 알려 준다
-  const h2 = short.length
-    ? `<p>빈칸은 ${short.length}개예요. 앞 글자만 보여 줄게요.</p><pre class="out">${short.map((x, i) => `${i + 1}번째: ${escT(x.slice(0, Math.max(1, Math.ceil(x.length / 3))))}…  (${x.length}글자)`).join('\n')}</pre>`
-    : `<p>쓸 줄의 <b>순서</b>예요. 앞 문제들의 코드를 떠올리며 채워 보세요.</p><pre class="out">${escT([...src.matchAll(BL)].flatMap(m => m[1].split('\n')).map((l, i) => `${i + 1}. ${l.replace(/\(.*$/, '(…)').replace(/= .*?(\w+\(…\))$/, '= …$1')}`).join('\n'))}</pre>`;
+  const free = [...src.matchAll(BL)].filter(m => m[2] !== undefined);
+  const hShort = short.length ? `<p>빈칸은 ${short.length}개예요. 앞 글자만 보여 줄게요.</p><pre class="out">${short.map((x, i) => `${i + 1}번째: ${escT(x.slice(0, Math.max(1, Math.ceil(x.length / 3))))}…  (${x.length}글자)`).join('\n')}</pre>` : '';
+  const hFree = free.length ? `<p>${short.length ? '직접 쓸 줄의' : '쓸 줄의'} <b>순서</b>예요. 앞 문제들의 코드를 떠올리며 채워 보세요.</p><pre class="out">${escT(free.flatMap(m => m[1].split('\n')).map((l, i) => `${i + 1}. ${l.replace(/\(.*$/, '(…)').replace(/= .*?(\w+\(…\))$/, '= …$1')}`).join('\n'))}</pre>` : '';
+  const h2 = hShort + hFree;
   return { track: 'ds', category, level, title, desc: (ds ? DATA[ds] : '') + desc + (short.length ? HOW : ''), hint, ordered: true, noCross: true, packages, ...(ds ? { datasets: [ds] } : {}),
     starter, solution,
     hints: [hint, h2, `<p>완성 코드예요. 읽고 이해한 뒤, 닫고 직접 다시 써 보세요.</p><pre class="out">${escT(solution)}</pre>`] };

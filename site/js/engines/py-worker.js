@@ -29,6 +29,19 @@ async function ensurePackages(pkgs) {
   need.forEach(p => loaded.add(p));
 }
 
+// 문제에 딸린 진짜 파일(site/files)을 엔진 안에 넣어 준다. 실행할 때마다 원본으로 되돌린다
+const fileCache = {};
+async function putFiles(names) {
+  await Promise.all((names || []).map(async n => {
+    if (!fileCache[n]) {
+      const res = await fetch(new URL('../../files/' + n, import.meta.url));
+      if (!res.ok) throw new Error('파일을 불러오지 못했어요: ' + n);
+      fileCache[n] = new Uint8Array(await res.arrayBuffer());
+    }
+    py.FS.writeFile(n, fileCache[n]);
+  }));
+}
+
 self.onmessage = async e => {
   const { id, type, payload } = e.data;
   try {
@@ -42,7 +55,10 @@ self.onmessage = async e => {
     }
     const pkgs = [...(payload.packages || [])];
     if (Object.keys(payload.datasets || {}).length) pkgs.push('pandas');
+    // 엑셀은 pandas 가 openpyxl 을 몰래 불러 쓰기 때문에 import 문만 봐서는 알 수 없다
+    if ((payload.files || []).some(f => f.endsWith('.xlsx')) || /read_excel|to_excel|ExcelWriter|ExcelFile/.test(payload.code || '')) pkgs.push('openpyxl');
     await ensurePackages(pkgs);
+    await putFiles(payload.files);
     // 코드에 적힌 import 를 보고 필요한 패키지를 마저 불러온다 (문법 오류는 실행할 때 알려 준다)
     const text = [payload.setup, payload.prelude, payload.code].filter(Boolean).join('\n');
     await ensureLite(text);

@@ -274,3 +274,4 @@ table.arr td.diff { background: var(--bad-soft); color: var(--bad); font-weight:
 .catrows .pprog-row { flex-wrap: nowrap; }
 .catrows .pprog-row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .catrows .pprog-row > :last-child { flex: none; }
+.rawfile pre { white-space: pre; overflow: auto; max-height: 220px; font-size: .82rem; }

@@ -763,6 +763,34 @@ rng = np.random.default_rng(0)       # 요즘 권장 방식 (재현 가능한 �
 rng.normal(0, 1, 3); rng.integers(0, 10, 3); rng.choice([1, 2, 3], 2)
 np.random.seed(0); np.random.randn(2)   # 옛 방식 (표준정규분포)</pre>
 `),
+  n('ds-files', 'ds', '파일 불러오기 한눈에', `
+<p>파일을 받으면 <b>① 메모장으로 앞부분 보기 → ② 알맞게 읽기 → ③ 점검하기</b> 순서로 해요.</p>
+<h3>파일 모양마다 읽는 법</h3>
+<table class="t"><thead><tr><th>파일을 열어 보니</th><th>코드</th></tr></thead><tbody>
+<tr><td>쉼표로 나뉨</td><td><code>pd.read_csv("a.csv")</code></td></tr>
+<tr><td>세미콜론 <code>;</code></td><td><code>pd.read_csv("a.csv", sep=";")</code></td></tr>
+<tr><td><code>#</code> 이나 <code>|</code> (txt 도 같아요)</td><td><code>pd.read_csv("a.txt", sep="#")</code></td></tr>
+<tr><td>탭으로 나뉨</td><td><code>pd.read_csv("a.txt", sep="\\t")</code></td></tr>
+<tr><td><code>[{...}, {...}]</code></td><td><code>pd.read_json("a.json")</code></td></tr>
+<tr><td>엑셀</td><td><code>pd.read_excel("a.xlsx", sheet_name="Sheet1")</code></td></tr>
+</tbody></table>
+<h3>자주 쓰는 옵션</h3>
+<ul>
+<li><code>parse_dates=["날짜"]</code> 읽으면서 날짜로 바꾸기</li>
+<li><code>usecols=["a", "b"]</code> 필요한 열만, <code>nrows=100</code> 앞의 100줄만</li>
+<li><code>encoding="cp949"</code> 한글이 깨지거나 UnicodeDecodeError 가 날 때</li>
+<li><code>dtype={"code": str}</code> 번호 앞의 0이 사라질 때</li>
+<li><code>na_values=["-", "없음"]</code> 이 글자들을 빈 값으로</li>
+</ul>
+<h3>읽은 다음 점검</h3>
+<pre class="out">df.shape                 # 열이 1개면 구분자가 다른 것
+df.head()
+df.dtypes                # 숫자가 글자로 들어오지 않았나
+df.isna().sum()          # 빈 값
+df.duplicated().sum()    # 똑같은 줄
+df.describe()            # 0이나 999처럼 이상한 최솟값·최댓값</pre>
+<h3>파일을 못 찾는다고 할 때</h3>
+<p><code>FileNotFoundError</code> 는 파일이 <b>코드와 다른 폴더</b>에 있다는 뜻이에요. 같은 폴더로 옮기거나 경로까지 적어요. 윈도우에서는 <code>r"C:\\data\\a.csv"</code> 처럼 앞에 <code>r</code> 을 붙여요.</p>`),
   n('ds-pandas-intro', 'ds', 'pandas 첫걸음 (SQL 과 나란히)', `
 <p>SQL 을 알면 pandas 의 절반은 이미 아는 거예요. 하는 일은 같고 <b>적는 순서</b>가 달라요. SQL 은 한 문장, pandas 는 한 단계씩 이어 써요.</p>
 <h3>SQL 과 pandas 짝 맞추기</h3>
@@ -788,7 +816,7 @@ np.random.seed(0); np.random.randn(2)   # 옛 방식 (표준정규분포)</pre>
     people=("cust_id", "nunique"),    # 서로 다른 개수
 ).reset_index()</pre>
 <h3>엑셀 파일 읽고 쓰기</h3>
-<p class="muted">이 사이트의 브라우저 안에는 엑셀 파일이 없어서 문제로는 못 냈어요. 내 컴퓨터나 Colab 에서 그대로 쓰면 돼요. (<code>pip install openpyxl</code> 이 필요할 수 있어요)</p>
+<p class="muted">"실전 데이터 ①" 단원에서 진짜 엑셀 파일로 연습할 수 있어요. 내 컴퓨터에서는 <code>pip install openpyxl</code> 이 필요할 수 있어요.</p>
 <pre class="out">df = pd.read_excel("매출.xlsx")                       # 첫 번째 시트
 df = pd.read_excel("매출.xlsx", sheet_name="3월", skiprows=2)
 all_sheets = pd.read_excel("매출.xlsx", sheet_name=None)  # 모든 시트 {이름: 표}
@@ -2020,6 +2048,16 @@ function withWhen(note) {
 }
 export const NOTES = BASE_NOTES.map(withWhen);
 export const CATEGORY_NOTES = {
+  "실전 데이터 ① 파일 불러오기 (csv·txt·json·엑셀)": ["ds-files"],
+  "실전 데이터 ② 글자 정리하기 (regex_example_df)": ["ds-files","ds-pandas-clean"],
+  "실전 데이터 ③ 학교 성적 보고서 (class_scores)": ["ds-files","ds-pandas-intro"],
+  "실전 데이터 ④ 자전거는 언제 많이 빌릴까 (bike_rental + bike_weather)": ["ds-files","ds-merge"],
+  "실전 데이터 ⑤ 서울과 대구의 여름 (AWS_sample)": ["ds-files","ds-pandas-intro"],
+  "실전 데이터 ⑥ 다이아몬드 가격의 수수께끼 (diamonds)": ["ds-files","ds-pandas-intro"],
+  "실전 데이터 ⑦ 붓꽃 종류 맞히기 (iris)": ["ds-files","ds-ml-intro","ds-models"],
+  "실전 데이터 ⑧ 당뇨 위험 찾기 (diabetes)": ["ds-files","ds-ml-intro","ds-models"],
+  "실전 데이터 ⑨ 누구에게 전화할까 (bank)": ["ds-files","ds-ml-intro","ds-models"],
+  "실전 데이터 ⑩ 자전거 수요 예측 (bike.json)": ["ds-files","ds-ml-intro","ds-models"],
   "pandas 입문 ① 표와 친해지기": ["ds-pandas-intro"],
   "pandas 입문 ② 골라내기: SELECT·WHERE·ORDER BY": ["ds-pandas-intro"],
   "pandas 입문 ③ 고치고 새로 만들기": ["ds-pandas-intro"],

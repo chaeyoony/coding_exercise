@@ -1,0 +1,62 @@
+{
+ "AWS_sample.txt": {
+  "kb": 170,
+  "head": "AWS_ID#TM#TA#Wind#X.\n108#2016-07-01 00#24.2#2.3#=\n108#2016-07-01 01#24.3#2.3#=\n108#2016-07-01 02#23.7#3.8#=\n108#2016-07-01 03#23.3#3#=\n108#2016-07-01 04#23.5#2.1#=\n…",
+  "note": "전체 5,887줄 (첫 줄은 열 이름)"
+ },
+ "bank.csv": {
+  "kb": 451,
+  "head": "\"age\";\"job\";\"marital\";\"education\";\"default\";\"balance\";\"housing\";\"loan\";\"contact\";\"day\";\"month\";\"duration\";\"campaign\";\"pdays\";\"previous\";\"poutcome\";\"y\"\n30;\"unemployed\";\"married\";\"primary\";\"no\";1787;\"no\";\"no\";\"cellular\";19;\"oct\";79;1;-1;0;\"unknown\";\"no\"\n33;\"services\";\"married\";\"secondary\";\"no\";4789;\"yes\";\"yes\";\"cellular\";11;\"may\";220;1;339;4;\"failure\";\"no\"\n35;\"management\";\"single\";\"tertiary\";\"no\";1350;\"yes\";\"no\";\"cellular\";16;\"apr\";185;1;330;1;\"failure\";\"no\"\n30;\"management\";\"married\";\"tertiary\";\"no\";1476;\"yes\";\"yes\";\"unknown\";3;\"jun\";199;4;-1;0;\"unknown\";\"no\"\n59;\"blue-collar\";\"married\";\"secondary\";\"no\";0;\"yes\";\"no\";\"unknown\";5;\"may\";226;1;-1;0;\"unknown\";\"no\"\n…",
+  "note": "전체 4,522줄 (첫 줄은 열 이름)"
+ },
+ "bike.csv": {
+  "kb": 633,
+  "head": "datetime,season,holiday,workingday,weather,temp,atemp,humidity,windspeed,casual,registered,count\n2011-01-01 00:00:00,1,0,0,1,9.84,14.395,81,0,3,13,16\n2011-01-01 01:00:00,1,0,0,1,9.02,13.635,80,0,8,32,40\n2011-01-01 02:00:00,1,0,0,1,9.02,13.635,80,0,5,27,32\n2011-01-01 03:00:00,1,0,0,1,9.84,14.395,75,0,3,10,13\n2011-01-01 04:00:00,1,0,0,1,9.84,14.395,75,0,0,1,1\n…",
+  "note": "전체 10,887줄 (첫 줄은 열 이름)"
+ },
+ "bike.json": {
+  "kb": 1965,
+  "head": "[{\"datetime\":\"2011-01-01 00:00:00\",\"season\":1,\"holiday\":0,\"workingday\":0,\"weather\":1,\"temp\":9.84,\"atemp\":14.395,\"humidity\":81,\"windspeed\":0.0,\"casual\":3,\"registered\":13,\"count\":16},{\"datetime\":\"2011-01-01 01:00:00\",\"season\":1,\"holiday\":0,\"workingday\":0,\"weather\":1,\"temp\":9.02,\"atemp\":13.635,\"humidity\":80,\"windspeed\":0.0,\"casual\":8,\"registered\":32,\"count\":40},{\"datetime\":\"2011-01-01 02:00:00\",\"season\":1,\"holiday\":0,\"workingday\":0,\"weather\":1,\"temp\":9.02,\"atemp\":13.635,\"humidity\":80,\"windspeed\":0.0,\"casual\":5,\"regist …",
+  "note": "한 줄로 길게 이어진 JSON"
+ },
+ "bike_rental.csv": {
+  "kb": 326,
+  "head": "datetime,casual,registered,count\n2011-01-01 00:00:00,3,13,16\n2011-01-01 01:00:00,8,32,40\n2011-01-01 02:00:00,5,27,32\n2011-01-01 03:00:00,3,10,13\n2011-01-01 04:00:00,0,1,1\n…",
+  "note": "전체 10,887줄 (첫 줄은 열 이름)"
+ },
+ "bike_weather.csv": {
+  "kb": 473,
+  "head": "date,hour,season,holiday,workingday,weather,temp,atemp,humidity,windspeed\n2011-01-01,0,1,0,0,1,9.84,14.395,81,0\n2011-01-01,1,1,0,0,1,9.02,13.635,80,0\n2011-01-01,2,1,0,0,1,9.02,13.635,80,0\n2011-01-01,3,1,0,0,1,9.84,14.395,75,0\n2011-01-01,4,1,0,0,1,9.84,14.395,75,0\n…",
+  "note": "전체 10,887줄 (첫 줄은 열 이름)"
+ },
+ "class_scores.csv": {
+  "kb": 19,
+  "head": "\"Stu_ID\",\"grade\",\"class\",\"gender\",\"Math\",\"English\",\"Science\",\"Marketing\",\"Writing\"\n\"10101\",1,\"A\",\"M\",55,84,50,40,59\n\"10102\",1,\"A\",\"M\",29,94,41,87,57\n\"10103\",1,\"A\",\"F\",28,80,68,41,100\n\"10104\",1,\"A\",\"F\",45,74,48,88,75\n\"10105\",1,\"A\",\"F\",28,69,57,91,66\n…",
+  "note": "전체 601줄 (첫 줄은 열 이름)"
+ },
+ "diabetes.csv": {
+  "kb": 23,
+  "head": "Pregnancies,Glucose,BloodPressure,SkinThickness,Insulin,BMI,DiabetesPedigreeFunction,Age,Outcome\n6,148,72,35,0,33.6,0.627,50,1\n1,85,66,29,0,26.6,0.351,31,0\n8,183,64,0,0,23.3,0.672,32,1\n1,89,66,23,94,28.1,0.167,21,0\n0,137,40,35,168,43.1,2.288,33,1\n…",
+  "note": "전체 769줄 (첫 줄은 열 이름)"
+ },
+ "diamonds.csv": {
+  "kb": 2760,
+  "head": "\"carat\",\"cut\",\"color\",\"clarity\",\"depth\",\"table\",\"price\",\"x\",\"y\",\"z\"\n0.23,\"Ideal\",\"E\",\"SI2\",61.5,55,326,3.95,3.98,2.43\n0.21,\"Premium\",\"E\",\"SI1\",59.8,61,326,3.89,3.84,2.31\n0.23,\"Good\",\"E\",\"VS1\",56.9,65,327,4.05,4.07,2.31\n0.29,\"Premium\",\"I\",\"VS2\",62.4,58,334,4.2,4.23,2.63\n0.31,\"Good\",\"J\",\"SI2\",63.3,58,335,4.34,4.35,2.75\n…",
+  "note": "전체 53,941줄 (첫 줄은 열 이름)"
+ },
+ "iris.csv": {
+  "kb": 4,
+  "head": "Sepal_Length,Sepal_Width,Petal_Length,Petal_Width,Species\n5.1,3.5,1.4,0.2,setosa\n4.9,3,1.4,0.2,setosa\n4.7,3.2,1.3,0.2,setosa\n4.6,3.1,1.5,0.2,setosa\n5,3.6,1.4,0.2,setosa\n…",
+  "note": "전체 151줄 (첫 줄은 열 이름)"
+ },
+ "iris.xlsx": {
+  "kb": 10,
+  "head": "(엑셀 파일은 메모장으로 열면 글자가 깨져 보여요. pandas 로 읽어 보세요)",
+  "note": "시트 1개: Sheet1"
+ },
+ "regex_example_df.csv": {
+  "kb": 1,
+  "head": "obs,num,eng,kor,pun\n1,12,ABC,ㅋㅋ,치료(물리)\n2,123456,ABD,앜ㅋ,삼성(SDS)\n3,789,xyz,가나다,[단독]보도\n4,3,Abc[abc],오!,넵.\n",
+  "note": "전체 5줄 (첫 줄은 열 이름)"
+ }
+}
